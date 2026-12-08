@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.3 — 2026-12-08
+
+- Thay nút hiện/ẩn mật khẩu bằng biểu tượng mắt có nhãn hỗ trợ trình đọc màn hình.
+- Hiển thị lỗi ngay dưới trường tương ứng, đánh dấu trường sai và đưa focus tới lỗi đầu tiên.
+
 ## v0.5.2 — 2026-12-08
 
 - Cập nhật chính sách mật khẩu: 8–128 ký tự, có chữ cái, chữ số và một ký tự đặc biệt được hỗ trợ.

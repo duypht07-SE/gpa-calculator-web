@@ -20,6 +20,7 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 | AT-08 | Acceptance | Logout, switch accounts, refresh, log in again | Session gates the app and each profile shows only its own GPA state |
 | AT-09 | Acceptance | Reset password with correct and incorrect recovery codes | Wrong code is rejected; correct code changes password; old password no longer works |
 | AT-10 | Acceptance/accessibility | Press Enter through login/register/reset inputs and use Vietnamese IME composition | Focus advances to the next field; final field submits; IME Enter is not intercepted |
+| AT-11 | Acceptance/accessibility | Toggle password visibility; submit missing/invalid password and wrong login | Eye icon changes state; specific inline error appears and focuses the affected field |
 | AT-01 | Acceptance | Add, edit and delete course | Table and overview update; deleting requests confirmation |
 | AT-02 | Acceptance | Add an ungraded course and toggle GPA inclusion | Registration credits update; GPA only uses eligible graded courses |
 | AT-03 | Acceptance | Enter component weights and scores | Result appears only when all inputs are valid and weights total 100% |

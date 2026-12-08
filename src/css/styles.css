@@ -34,7 +34,14 @@ body {
 .label-hint { font-size: 10px; font-weight: 400; }
 .password-field { display: flex; align-items: stretch; gap: 6px; }
 .password-field input { flex: 1; min-width: 0; }
-.password-toggle { padding-inline: 10px; font-size: 12px; }
+.password-toggle { flex: 0 0 42px; display: grid; place-items: center; padding: 7px; }
+.password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.password-toggle .eye-closed { display: none; }
+.password-toggle.is-visible .eye-open { display: none; }
+.password-toggle.is-visible .eye-closed { display: block; }
+.field-error { display: block; margin: 3px 0 0; color: var(--bad); font-size: 11px; line-height: 1.4; }
+.field-error:empty { display: none; }
+input[aria-invalid="true"] { border-color: var(--bad) !important; box-shadow: 0 0 0 1px var(--bad); }
 .auth-submit { width: 100%; margin-top: 15px; }
 .auth-form > .text-button { margin-top: 8px; }
 .auth-limit { margin-top: 21px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--mark); font-size: 11px; }

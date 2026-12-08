@@ -30,7 +30,10 @@ function showAuthPanel(panel) {
 
 function clearPasswords() {
   document.querySelectorAll('.password-field input').forEach((input) => { input.value = ''; input.type = 'password'; });
-  document.querySelectorAll('.password-toggle').forEach((button) => { button.textContent = 'Hiện'; });
+  document.querySelectorAll('.password-toggle').forEach((button) => {
+    button.classList.remove('is-visible'); button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Hiện mật khẩu'); button.title = 'Hiện mật khẩu';
+  });
 }
 
 function showRecoveryCode(user, code, migrateLegacy = false) {
@@ -59,19 +62,79 @@ function activateUser(user) {
   showTab(location.hash.slice(1));
 }
 
-function authError(error) {
-  $('#auth-message').textContent = error instanceof AuthError ? error.message : 'Không thể hoàn tất thao tác. Hãy thử lại trong môi trường HTTPS hoặc localhost.';
+function clearFormErrors(form) {
+  form.querySelectorAll('[data-auth-error]').forEach((element) => { element.textContent = ''; });
+  form.querySelectorAll('[aria-invalid="true"]').forEach((element) => element.removeAttribute('aria-invalid'));
+}
+
+function setFieldError(form, fieldId, message) {
+  const input = document.getElementById(fieldId);
+  const output = form.querySelector(`[data-auth-error="${fieldId}"]`);
+  if (input) input.setAttribute('aria-invalid', 'true');
+  if (output) output.textContent = message;
+  if (input && form.querySelectorAll('[aria-invalid="true"]').length === 1) input.focus();
+}
+
+function passwordPolicyMessage(password) {
+  const missing = [];
+  if (!/\p{L}/u.test(password)) missing.push('ít nhất 1 chữ cái');
+  if (!/[0-9]/.test(password)) missing.push('ít nhất 1 chữ số');
+  if (!/[~!@#$%^&*()_+]/.test(password)) missing.push('ít nhất 1 ký tự đặc biệt trong ~!@#$%^&*()_+');
+  return `Mật khẩu chưa đạt yêu cầu: cần ${missing.join(', ')}.`;
+}
+
+function reportAuthError(formId, error) {
+  const form = document.getElementById(formId);
+  if (error instanceof AuthError) {
+    const code = error.code;
+    if (formId === 'login-form' && code === 'invalid_login') {
+      setFieldError(form, 'login-email', 'Email hoặc mật khẩu chưa đúng.');
+      setFieldError(form, 'login-password', 'Email hoặc mật khẩu chưa đúng.'); return;
+    }
+    if (code === 'invalid_name') { setFieldError(form, 'register-name', error.message); return; }
+    if (code === 'invalid_email') { setFieldError(form, formId === 'register-form' ? 'register-email' : 'reset-email', error.message); return; }
+    if (code === 'email_exists') { setFieldError(form, 'register-email', error.message); return; }
+    if (code === 'weak_password') {
+      const field = formId === 'register-form' ? 'register-password' : 'reset-password';
+      const value = document.getElementById(field).value;
+      setFieldError(form, field, value.length > 128 ? 'Mật khẩu tối đa 128 ký tự.' : 'Mật khẩu cần ít nhất 8 ký tự.'); return;
+    }
+    if (code === 'password_policy') {
+      const field = formId === 'register-form' ? 'register-password' : 'reset-password';
+      setFieldError(form, field, passwordPolicyMessage(document.getElementById(field).value)); return;
+    }
+    if (code === 'password_mismatch') {
+      setFieldError(form, formId === 'register-form' ? 'register-confirm' : 'reset-confirm', 'Mật khẩu xác nhận không khớp.'); return;
+    }
+    if (formId === 'reset-form' && code === 'invalid_recovery') {
+      setFieldError(form, 'reset-email', 'Email hoặc mã dự phòng chưa đúng.');
+      setFieldError(form, 'reset-code', 'Email hoặc mã dự phòng chưa đúng.'); return;
+    }
+    $('#auth-message').textContent = error.message;
+    return;
+  }
+  $('#auth-message').textContent = 'Không thể hoàn tất thao tác. Hãy thử lại trong HTTPS hoặc localhost.';
 }
 
 document.querySelectorAll('[data-auth-panel]').forEach((button) => button.addEventListener('click', () => showAuthPanel(button.dataset.authPanel)));
 document.querySelectorAll('.password-toggle').forEach((button) => button.addEventListener('click', () => {
   const input = document.getElementById(button.dataset.passwordTarget);
-  input.type = input.type === 'password' ? 'text' : 'password';
-  button.textContent = input.type === 'password' ? 'Hiện' : 'Ẩn';
+  const reveal = input.type === 'password';
+  input.type = reveal ? 'text' : 'password';
+  button.classList.toggle('is-visible', reveal);
+  button.setAttribute('aria-pressed', String(reveal));
+  button.setAttribute('aria-label', reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  button.title = reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
 }));
 
 for (const formId of ['login-form', 'register-form', 'reset-form']) {
   const form = document.getElementById(formId);
+  form.addEventListener('input', (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.target.removeAttribute('aria-invalid');
+    const output = form.querySelector(`[data-auth-error="${event.target.id}"]`);
+    if (output) output.textContent = '';
+  });
   form.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
     const fields = [...form.querySelectorAll('input:not([type="hidden"]):not([disabled])')];
@@ -84,32 +147,32 @@ for (const formId of ['login-form', 'register-form', 'reset-form']) {
 }
 
 $('#login-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
   try {
     const user = await authenticate({ email: $('#login-email').value, password: $('#login-password').value });
     startSession(user); activateUser(user);
-  } catch (error) { authError(error); }
+  } catch (error) { reportAuthError('login-form', error); }
   finally { if (submit) submit.disabled = false; }
 });
 
 $('#register-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
   try {
     const result = await registerAccount({ name: $('#register-name').value, email: $('#register-email').value,
       password: $('#register-password').value, confirmPassword: $('#register-confirm').value });
     showRecoveryCode(result.user, result.recoveryCode, true);
-  } catch (error) { authError(error); }
+  } catch (error) { reportAuthError('register-form', error); }
   finally { if (submit) submit.disabled = false; }
 });
 
 $('#reset-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
   try {
     await recoverAccount({ email: $('#reset-email').value, recoveryCode: $('#reset-code').value,
       password: $('#reset-password').value, confirmPassword: $('#reset-confirm').value });
     $('#reset-form').reset(); showAuthPanel('login');
     $('#auth-message').textContent = 'Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới; mã dự phòng cũ vẫn dùng được.';
-  } catch (error) { authError(error); }
+  } catch (error) { reportAuthError('reset-form', error); }
   finally { if (submit) submit.disabled = false; }
 });
 
