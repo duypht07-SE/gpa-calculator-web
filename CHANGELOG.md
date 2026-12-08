@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.2 — 2026-12-08
+
+- Cập nhật chính sách mật khẩu: 8–128 ký tự, có chữ cái, chữ số và một ký tự đặc biệt được hỗ trợ.
+
 ## v0.5.1 — 2026-12-08
 
 - Nhấn Enter trong form đăng nhập, đăng ký và khôi phục sẽ chuyển tới trường tiếp theo; Enter ở trường cuối gửi form.

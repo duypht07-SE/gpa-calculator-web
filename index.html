@@ -25,7 +25,7 @@
         <h2>Tạo tài khoản</h2><p class="hint">Tài khoản chỉ tồn tại trên thiết bị và trình duyệt này.</p>
         <label for="register-name">Tên hiển thị</label><input id="register-name" type="text" autocomplete="name" required minlength="2" maxlength="60" placeholder="Tên của bạn">
         <label for="register-email">Email</label><input id="register-email" type="email" autocomplete="email" required maxlength="254" placeholder="ban@email.com">
-        <label for="register-password">Mật khẩu <span class="label-hint">ít nhất 10 ký tự</span></label><div class="password-field"><input id="register-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="register-password">Hiện</button></div>
+        <label for="register-password">Mật khẩu <span class="label-hint">ít nhất 8 ký tự; gồm chữ, số và ký tự ~!@#$%^&amp;*()_+</span></label><div class="password-field"><input id="register-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"><button type="button" class="password-toggle" data-password-target="register-password">Hiện</button></div>
         <label for="register-confirm">Xác nhận mật khẩu</label><div class="password-field"><input id="register-confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="register-confirm">Hiện</button></div>
         <button class="pri auth-submit" type="submit">Tạo tài khoản</button>
       </form>
@@ -33,7 +33,7 @@
         <h2>Khôi phục mật khẩu</h2><p class="hint">Dùng mã dự phòng đã lưu khi tạo tài khoản. Ứng dụng không gửi email khôi phục.</p>
         <label for="reset-email">Email tài khoản</label><input id="reset-email" type="email" autocomplete="email" required maxlength="254" placeholder="ban@email.com">
         <label for="reset-code">Mã dự phòng</label><input id="reset-code" type="text" autocomplete="off" required spellcheck="false" placeholder="Ví dụ: A1B2-C3D4-…">
-        <label for="reset-password">Mật khẩu mới <span class="label-hint">ít nhất 10 ký tự</span></label><div class="password-field"><input id="reset-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="reset-password">Hiện</button></div>
+        <label for="reset-password">Mật khẩu mới <span class="label-hint">ít nhất 8 ký tự; gồm chữ, số và ký tự ~!@#$%^&amp;*()_+</span></label><div class="password-field"><input id="reset-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"><button type="button" class="password-toggle" data-password-target="reset-password">Hiện</button></div>
         <label for="reset-confirm">Xác nhận mật khẩu mới</label><div class="password-field"><input id="reset-confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="reset-confirm">Hiện</button></div>
         <button class="pri auth-submit" type="submit">Đặt lại mật khẩu</button><button type="button" class="text-button" data-auth-panel="login">Quay lại đăng nhập</button>
       </form>

@@ -19,7 +19,7 @@
 - **Nha tuyen dung / Tech Lead:** Danh gia tu duy phan tich yeu cau, quy tac nghiep vu, kien truc tach file va lich su commit/tag tren GitHub.
 
 ## 4. Functional Requirements (FR-01 den FR-09)
-- **FR-01 (Tài khoản cục bộ):** Đăng ký bằng tên, email, mật khẩu và xác nhận mật khẩu; kiểm tra email, mật khẩu tối thiểu 10 ký tự và khớp xác nhận. Đăng nhập bằng email/mật khẩu; hỗ trợ hiện/ẩn mật khẩu và đăng xuất. Tài khoản chỉ tồn tại trên trình duyệt hiện tại; email không được xác minh qua thư.
+- **FR-01 (Tài khoản cục bộ):** Đăng ký bằng tên, email, mật khẩu và xác nhận mật khẩu; mật khẩu dài 8–128 ký tự, có chữ cái, chữ số và ít nhất một ký tự đặc biệt trong `~!@#$%^&*()_+`. Đăng nhập bằng email/mật khẩu; hỗ trợ hiện/ẩn mật khẩu và đăng xuất. Tài khoản chỉ tồn tại trên trình duyệt hiện tại; email không được xác minh qua thư.
 - **FR-08 (Quên mật khẩu):** Đặt mật khẩu mới bằng email tài khoản và mã dự phòng được tạo khi đăng ký. Mã dự phòng chỉ hiện/tải về sau khi tạo tài khoản; ứng dụng không thể gửi email khôi phục.
 - **FR-09 (Cách ly hồ sơ):** Lưu dữ liệu GPA theo ID hồ sơ; hồ sơ khác không hiển thị dữ liệu của nhau. Dữ liệu bản cũ chưa gắn tài khoản được chuyển vào hồ sơ local đầu tiên.
 - **FR-02 (Quản lý môn học):** Thêm, sửa (tên, học kỳ, tín chỉ, điểm), xóa, chọn/bỏ chọn tính GPA từng môn và xem theo học kỳ. Cùng một môn được nhập nhiều lần để ghi nhận học lại.

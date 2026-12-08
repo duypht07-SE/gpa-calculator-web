@@ -35,7 +35,10 @@ function writeAccounts(accounts, storage) {
 function validateCredentials({ email, password, confirmPassword }) {
   const normalized = normalizeEmail(email);
   if (normalized.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new AuthError('invalid_email', 'Nhập địa chỉ email hợp lệ.');
-  if (typeof password !== 'string' || password.length < 10 || password.length > 128) throw new AuthError('weak_password', 'Mật khẩu cần từ 10 đến 128 ký tự.');
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) throw new AuthError('weak_password', 'Mật khẩu cần từ 8 đến 128 ký tự.');
+  if (!/\p{L}/u.test(password) || !/[0-9]/.test(password) || !/[~!@#$%^&*()_+]/.test(password)) {
+    throw new AuthError('password_policy', 'Mật khẩu cần có chữ cái, chữ số và ít nhất một ký tự trong ~!@#$%^&*()_+.');
+  }
   if (confirmPassword !== undefined && password !== confirmPassword) throw new AuthError('password_mismatch', 'Mật khẩu xác nhận chưa khớp.');
   return normalized;
 }

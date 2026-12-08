@@ -14,7 +14,7 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 | UT-04 | Unit | GPA grouped by semester | Each semester has credit-weighted GPA |
 | UT-05 | Unit/boundary | Target GPA possible, already achieved, unreachable, credits complete, invalid total | Correct status and required GPA |
 | UT-06 | Unit | Component weights equal 100, differ from 100, invalid score | Weighted score or clear failure status |
-| UT-07 | Unit/security | Register with matching/mismatched confirmation; login correct/wrong password; reset with valid/invalid recovery code | No plaintext password stored; only valid credentials/code work; reset changes password |
+| UT-07 | Unit/security | Register/reset with matching/mismatched confirmation and password policy boundaries; login correct/wrong password; recovery code valid/invalid | Password must be 8–128 chars with a letter, digit, and allowed special char; only valid credentials/code work; no plaintext stored |
 | UT-08 | Unit/data | First local account after legacy anonymous data exists | State migrates to the first account key and old shared key is removed |
 | AT-07 | Acceptance | Register, view/download recovery code, require saved confirmation, then enter app | Account is created and data is scoped to its ID |
 | AT-08 | Acceptance | Logout, switch accounts, refresh, log in again | Session gates the app and each profile shows only its own GPA state |
