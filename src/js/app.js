@@ -1,6 +1,6 @@
 import { DEFAULT_SCALE, coursePoints, requiredFutureGpa, summarize, summarizeBySemester, weightedComponentGrade } from './calculator.js';
 import { EMPTY_STATE, csvForCourses, loadState, migrateLegacyState, saveState, validateState } from './storage.js';
-import { AuthError, authenticate, currentSession, dataKeyForUser, endSession, recoverAccount, recoveryCodeText, registerAccount, startSession } from './auth.js';
+import { AuthError, addPhoneToAccount, authenticate, changePassword, currentSession, dataKeyForUser, endSession, issueTemporaryPassword, registerAccount, startSession } from './auth.js';
 
 const $ = (selector) => document.querySelector(selector);
 let currentUser = currentSession();
@@ -15,14 +15,13 @@ function announce(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
-let pendingUser = null;
 function showAuthPanel(panel) {
   $('#auth-message').textContent = '';
   clearPasswords();
-  $('#login-form').hidden = panel !== 'login';
-  $('#register-form').hidden = panel !== 'register';
-  $('#reset-form').hidden = panel !== 'reset';
-  $('#recovery-panel').hidden = true;
+  for (const id of ['login-form', 'register-form', 'reset-form', 'temporary-password-panel', 'change-password-form', 'phone-migration-form']) {
+    document.getElementById(id).hidden = id !== `${panel}-form` && id !== panel;
+  }
+  document.querySelector('.auth-switch').hidden = !['login', 'register'].includes(panel);
   document.querySelectorAll('[data-auth-panel="login"], [data-auth-panel="register"]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.authPanel === panel));
   });
@@ -36,25 +35,35 @@ function clearPasswords() {
   });
 }
 
-function showRecoveryCode(user, code, migrateLegacy = false) {
-  pendingUser = user;
-  if (migrateLegacy) migrateLegacyState(user.id);
-  $('#recovery-title').textContent = 'Lưu mã dự phòng';
-  $('#recovery-code').textContent = code;
-  $('#recovery-saved').checked = false;
-  $('#continue-after-recovery').disabled = true;
-  $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true; $('#recovery-panel').hidden = false;
-  document.querySelectorAll('.auth-switch').forEach((element) => { element.hidden = true; });
-  clearPasswords();
+function showTemporaryPassword(password) {
+  $('#temporary-password').textContent = password;
+  $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
+  $('#temporary-password-panel').hidden = false; $('#change-password-form').hidden = true; $('#phone-migration-form').hidden = true;
+  document.querySelector('.auth-switch').hidden = true;
   $('#auth-message').textContent = '';
+  clearPasswords();
 }
 
 function activateUser(user) {
   currentUser = user;
+  clearPasswords();
+  $('#temporary-password').textContent = '';
+  if (!user.phone) {
+    $('#auth-view').hidden = false; $('#app-view').hidden = true;
+    $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
+    $('#temporary-password-panel').hidden = true; $('#change-password-form').hidden = true; $('#phone-migration-form').hidden = false;
+    document.querySelector('.auth-switch').hidden = true;
+    return;
+  }
+  if (user.mustChangePassword) {
+    $('#auth-view').hidden = false; $('#app-view').hidden = true;
+    $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
+    $('#temporary-password-panel').hidden = true; $('#change-password-form').hidden = false; $('#phone-migration-form').hidden = true;
+    document.querySelector('.auth-switch').hidden = true;
+    return;
+  }
   state = loadState(localStorage, dataKeyForUser(user));
   $('#account-label').textContent = user.name;
-  clearPasswords();
-  $('#recovery-code').textContent = '';
   $('#auth-view').hidden = true;
   $('#app-view').hidden = false;
   document.querySelector('.auth-switch').hidden = false;
@@ -91,24 +100,25 @@ function reportAuthError(formId, error) {
       setFieldError(form, 'login-email', 'Email hoặc mật khẩu chưa đúng.');
       setFieldError(form, 'login-password', 'Email hoặc mật khẩu chưa đúng.'); return;
     }
+    const phoneField = ({ 'register-form': 'register-phone', 'reset-form': 'reset-phone', 'phone-migration-form': 'legacy-phone' })[formId];
     if (code === 'invalid_name') { setFieldError(form, 'register-name', error.message); return; }
     if (code === 'invalid_email') { setFieldError(form, formId === 'register-form' ? 'register-email' : 'reset-email', error.message); return; }
+    if (code === 'invalid_phone') { setFieldError(form, phoneField || 'legacy-phone', error.message); return; }
     if (code === 'email_exists') { setFieldError(form, 'register-email', error.message); return; }
-    if (code === 'weak_password') {
-      const field = formId === 'register-form' ? 'register-password' : 'reset-password';
-      const value = document.getElementById(field).value;
-      setFieldError(form, field, value.length > 128 ? 'Mật khẩu tối đa 128 ký tự.' : 'Mật khẩu cần ít nhất 8 ký tự.'); return;
+    if (code === 'phone_exists') { setFieldError(form, phoneField || 'legacy-phone', error.message); return; }
+    if (code === 'account_details_mismatch') {
+      setFieldError(form, 'reset-email', 'Email hoặc số điện thoại chưa khớp với thông tin đã đăng ký.');
+      setFieldError(form, 'reset-phone', 'Email hoặc số điện thoại chưa khớp với thông tin đã đăng ký.'); return;
     }
-    if (code === 'password_policy') {
-      const field = formId === 'register-form' ? 'register-password' : 'reset-password';
-      setFieldError(form, field, passwordPolicyMessage(document.getElementById(field).value)); return;
+    if (code === 'weak_password' || code === 'password_policy') {
+      const field = formId === 'register-form' ? 'register-password' : 'change-password';
+      const value = document.getElementById(field).value;
+      setFieldError(form, field, code === 'weak_password'
+        ? (value.length > 128 ? 'Mật khẩu tối đa 128 ký tự.' : 'Mật khẩu cần ít nhất 8 ký tự.')
+        : passwordPolicyMessage(value)); return;
     }
     if (code === 'password_mismatch') {
-      setFieldError(form, formId === 'register-form' ? 'register-confirm' : 'reset-confirm', 'Mật khẩu xác nhận không khớp.'); return;
-    }
-    if (formId === 'reset-form' && code === 'invalid_recovery') {
-      setFieldError(form, 'reset-email', 'Email hoặc mã dự phòng chưa đúng.');
-      setFieldError(form, 'reset-code', 'Email hoặc mã dự phòng chưa đúng.'); return;
+      setFieldError(form, formId === 'register-form' ? 'register-confirm' : 'change-confirm', 'Mật khẩu xác nhận không khớp.'); return;
     }
     $('#auth-message').textContent = error.message;
     return;
@@ -127,7 +137,7 @@ document.querySelectorAll('.password-toggle').forEach((button) => button.addEven
   button.title = reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
 }));
 
-for (const formId of ['login-form', 'register-form', 'reset-form']) {
+for (const formId of ['login-form', 'register-form', 'reset-form', 'change-password-form', 'phone-migration-form']) {
   const form = document.getElementById(formId);
   form.addEventListener('input', (event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
@@ -158,9 +168,10 @@ $('#login-form').addEventListener('submit', async (event) => {
 $('#register-form').addEventListener('submit', async (event) => {
   event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
   try {
-    const result = await registerAccount({ name: $('#register-name').value, email: $('#register-email').value,
+    const result = await registerAccount({ name: $('#register-name').value, email: $('#register-email').value, phone: $('#register-phone').value,
       password: $('#register-password').value, confirmPassword: $('#register-confirm').value });
-    showRecoveryCode(result.user, result.recoveryCode, true);
+    migrateLegacyState(result.user.id);
+    startSession(result.user); activateUser(result.user);
   } catch (error) { reportAuthError('register-form', error); }
   finally { if (submit) submit.disabled = false; }
 });
@@ -168,24 +179,39 @@ $('#register-form').addEventListener('submit', async (event) => {
 $('#reset-form').addEventListener('submit', async (event) => {
   event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
   try {
-    await recoverAccount({ email: $('#reset-email').value, recoveryCode: $('#reset-code').value,
-      password: $('#reset-password').value, confirmPassword: $('#reset-confirm').value });
-    $('#reset-form').reset(); showAuthPanel('login');
-    $('#auth-message').textContent = 'Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới; mã dự phòng cũ vẫn dùng được.';
+    const result = await issueTemporaryPassword({ email: $('#reset-email').value, phone: $('#reset-phone').value });
+    lastTemporaryEmail = result.user.email;
+    $('#reset-form').reset(); showTemporaryPassword(result.temporaryPassword);
   } catch (error) { reportAuthError('reset-form', error); }
   finally { if (submit) submit.disabled = false; }
 });
 
-$('#recovery-saved').addEventListener('change', (event) => { $('#continue-after-recovery').disabled = !event.target.checked; });
-$('#copy-recovery').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#recovery-code').textContent); $('#auth-message').textContent = 'Đã sao chép mã dự phòng.'; }
-  catch { $('#auth-message').textContent = 'Không sao chép tự động được; hãy tải file hoặc chép mã thủ công.'; }
+let lastTemporaryEmail = '';
+$('#copy-temporary-password').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#temporary-password').textContent); $('#auth-message').textContent = 'Đã sao chép mật khẩu tạm.'; }
+  catch { $('#auth-message').textContent = 'Không sao chép tự động được; hãy chọn và chép mật khẩu tạm thủ công.'; }
 });
-$('#download-recovery').addEventListener('click', () => download('gpa-ma-du-phong.txt', recoveryCodeText($('#recovery-code').textContent), 'text/plain;charset=utf-8'));
-$('#continue-after-recovery').addEventListener('click', () => {
-  if (!pendingUser || !$('#recovery-saved').checked) return;
-  try { startSession(pendingUser); activateUser(pendingUser); pendingUser = null; }
-  catch { $('#auth-message').textContent = 'Trình duyệt đang chặn phiên đăng nhập. Hãy cho phép session storage rồi thử lại.'; }
+$('#temporary-password-to-login').addEventListener('click', () => {
+  showAuthPanel('login'); $('#login-email').value = lastTemporaryEmail;
+  $('#auth-message').textContent = 'Nhập mật khẩu tạm vừa cấp. Sau khi đăng nhập, bạn sẽ đặt mật khẩu mới.';
+  $('#login-password').focus();
+});
+
+$('#change-password-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
+  try {
+    const user = await changePassword({ userId: currentUser.id, password: $('#change-password').value, confirmPassword: $('#change-confirm').value });
+    startSession(user); activateUser(user);
+  } catch (error) { reportAuthError('change-password-form', error); }
+  finally { if (submit) submit.disabled = false; }
+});
+
+$('#phone-migration-form').addEventListener('submit', (event) => {
+  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget);
+  try {
+    const user = addPhoneToAccount(currentUser.id, $('#legacy-phone').value);
+    startSession(user); activateUser(user);
+  } catch (error) { reportAuthError('phone-migration-form', error); }
 });
 
 $('#logout').addEventListener('click', () => {

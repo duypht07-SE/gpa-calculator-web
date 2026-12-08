@@ -2,7 +2,7 @@
 
 - Dự án: GPA Calculator Web
 - Phiên bản thiết kế: 1.3
-- Trạng thái: tài khoản cục bộ `v0.5.0`
+- Trạng thái: tài khoản cục bộ `v0.6.0`
 
 ## 1. Quyết định kiến trúc
 
@@ -44,9 +44,12 @@ LocalAccount
   id: string
   name: string
   email: string (normalized lowercase)
+  phone: string (normalized, unique in local registry)
   salt: hex (16 random bytes)
   passwordHash: hex (PBKDF2-HMAC-SHA-256, 600000 iterations)
-  recoveryHash: hex (SHA-256 of 160-bit recovery code)
+  temporaryPasswordSalt: hex (optional, 16 random bytes)
+  temporaryPasswordHash: hex (optional, PBKDF2-HMAC-SHA-256)
+  passwordChangeRequired: boolean
   iterations: number
 ```
 
@@ -76,9 +79,9 @@ flowchart TD
   I -- Sai --> C
 ```
 
-Use cases chính: đăng ký/đăng nhập; lưu mã dự phòng; khôi phục mật khẩu; quản lý môn; xem GPA tổng/kỳ; tính điểm thành phần; kiểm tra mục tiêu; chạy mô phỏng; cấu hình thang điểm; xuất CSV/JSON và khôi phục JSON.
+Use cases chính: đăng ký/đăng nhập; cấp mật khẩu tạm và bắt đổi mật khẩu; quản lý môn; xem GPA tổng/kỳ; tính điểm thành phần; kiểm tra mục tiêu; chạy mô phỏng; cấu hình thang điểm; xuất CSV/JSON và khôi phục JSON.
 
-Luồng tài khoản: đăng ký xác thực định dạng email và xác nhận mật khẩu, tạo salt/hash và mã dự phòng; người dùng lưu mã dự phòng rồi mới vào app. Đăng nhập so khớp hash và tạo session trong tab. Quên mật khẩu xác minh email cục bộ + mã dự phòng, tạo salt/hash mới rồi cho đăng nhập bằng mật khẩu mới.
+Luồng tài khoản: đăng ký chuẩn hóa email/số điện thoại, từ chối giá trị trùng trong registry cục bộ, xác nhận chính sách mật khẩu rồi tạo salt/hash. Đăng nhập so khớp hash và tạo session trong tab. Quên mật khẩu so email + số điện thoại cục bộ, tạo mật khẩu tạm ngẫu nhiên, chỉ lưu hash và hiển thị một lần. Dùng mật khẩu tạm sẽ xóa hash tạm, bật cờ bắt đổi mật khẩu; chỉ khi mật khẩu mới và xác nhận hợp lệ thì tài khoản vào ứng dụng.
 
 ## 5. Giao diện
 
@@ -92,14 +95,14 @@ Luồng tài khoản: đăng ký xác thực định dạng email và xác nhậ
 ## 6. Thành phần và API
 
 - `calculator.js`: `grade10To4`, `summarize`, `summarizeBySemester`, `requiredFutureGpa`, `weightedComponentGrade` — hàm thuần, không thao tác DOM/storage.
-- `auth.js`: `registerAccount`, `authenticate`, `recoverAccount`, `currentSession` — quản lý tài khoản local, salted PBKDF2, mã dự phòng ngẫu nhiên và session tab.
+- `auth.js`: `registerAccount`, `authenticate`, `issueTemporaryPassword`, `changePassword`, `addPhoneToAccount`, `currentSession` — quản lý tài khoản local, salted PBKDF2, mật khẩu tạm một lần và session tab.
 - `storage.js`: `loadState`, `saveState`, `validateState`, `migrateLegacyState`, `csvForCourses` — kiểm tra dữ liệu trước khi ghi và tách khóa theo user ID.
 - `app.js`: khởi tạo, xử lý biểu mẫu, điều phối domain/storage, render DOM bằng `textContent`.
 - `tests/*.test.js`: `node --test`; không cần cài dependency.
 
 ## 7. Bảo mật, quyền riêng tư và giới hạn
 
-Dữ liệu và tài khoản chỉ được lưu trong trình duyệt hiện tại. Mật khẩu không lưu dạng rõ; dùng PBKDF2-HMAC-SHA-256 với 600.000 vòng và salt ngẫu nhiên riêng. Mã dự phòng 160-bit được hiển thị một lần, chỉ lưu hash và dùng để đặt lại mật khẩu. Web Crypto yêu cầu secure context, nên dùng HTTPS trên Pages hoặc localhost. Vì static hosting không có backend, email không được xác minh, account không đồng bộ, rate limit/server-side lockout không có, và local login không mã hóa GPA state. Ai truy cập cùng browser profile có thể xem localStorage/bỏ qua giao diện. Import JSON được validate; nên tải backup trước khi xóa dữ liệu.
+Dữ liệu và tài khoản chỉ được lưu trong trình duyệt hiện tại. Mật khẩu và mật khẩu tạm không lưu dạng rõ; dùng PBKDF2-HMAC-SHA-256 với 600.000 vòng và salt ngẫu nhiên riêng. Email/số điện thoại chỉ là thông tin đối chiếu cục bộ, không chứng minh quyền sở hữu; mật khẩu tạm hiển thị trên trang và không gửi email/SMS. Web Crypto yêu cầu secure context, nên dùng HTTPS trên Pages hoặc localhost. Vì static hosting không có backend, không có đồng bộ, rate limit/server-side lockout, và local login không mã hóa GPA state. Ai truy cập cùng browser profile có thể xem localStorage/bỏ qua giao diện. Import JSON được validate; nên tải backup trước khi xóa dữ liệu.
 
 ## 8. Traceability
 

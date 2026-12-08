@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0 — 2026-12-08
+
+- Thêm số điện thoại duy nhất vào hồ sơ đăng ký; báo lỗi riêng khi email hoặc số điện thoại đã được dùng.
+- Thay mã dự phòng bằng luồng đối chiếu email/số điện thoại và mật khẩu tạm dùng một lần; đăng nhập bằng mật khẩu tạm bắt buộc đổi và xác nhận mật khẩu mới.
+- Hỗ trợ bổ sung số điện thoại cho tài khoản cũ chưa có trường này; cập nhật tài liệu yêu cầu, thiết kế và kiểm thử.
+
 ## v0.5.3 — 2026-12-08
 
 - Thay nút hiện/ẩn mật khẩu bằng biểu tượng mắt có nhãn hỗ trợ trình đọc màn hình.

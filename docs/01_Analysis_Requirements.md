@@ -19,8 +19,8 @@
 - **Nha tuyen dung / Tech Lead:** Danh gia tu duy phan tich yeu cau, quy tac nghiep vu, kien truc tach file va lich su commit/tag tren GitHub.
 
 ## 4. Functional Requirements (FR-01 den FR-09)
-- **FR-01 (Tài khoản cục bộ):** Đăng ký bằng tên, email, mật khẩu và xác nhận mật khẩu; mật khẩu dài 8–128 ký tự, có chữ cái, chữ số và ít nhất một ký tự đặc biệt trong `~!@#$%^&*()_+`. Đăng nhập bằng email/mật khẩu; hỗ trợ hiện/ẩn mật khẩu và đăng xuất. Tài khoản chỉ tồn tại trên trình duyệt hiện tại; email không được xác minh qua thư.
-- **FR-08 (Quên mật khẩu):** Đặt mật khẩu mới bằng email tài khoản và mã dự phòng được tạo khi đăng ký. Mã dự phòng chỉ hiện/tải về sau khi tạo tài khoản; ứng dụng không thể gửi email khôi phục.
+- **FR-01 (Tài khoản cục bộ):** Đăng ký bằng tên, email, số điện thoại, mật khẩu và xác nhận mật khẩu; email và số điện thoại phải duy nhất trong trình duyệt hiện tại. Mật khẩu dài 8–128 ký tự, có chữ cái, chữ số và ít nhất một ký tự đặc biệt trong `~!@#$%^&*()_+`. Đăng nhập bằng email/mật khẩu; hỗ trợ hiện/ẩn mật khẩu và đăng xuất.
+- **FR-08 (Quên mật khẩu):** Người dùng nhập email và số điện thoại đã đăng ký. Khi khớp tài khoản cục bộ, ứng dụng tạo mật khẩu tạm ngẫu nhiên, chỉ dùng một lần và hiển thị tại chỗ để sao chép. Sau khi đăng nhập bằng mật khẩu tạm, người dùng bắt buộc đặt và xác nhận mật khẩu mới trước khi vào ứng dụng. Ứng dụng tĩnh không gửi email/SMS.
 - **FR-09 (Cách ly hồ sơ):** Lưu dữ liệu GPA theo ID hồ sơ; hồ sơ khác không hiển thị dữ liệu của nhau. Dữ liệu bản cũ chưa gắn tài khoản được chuyển vào hồ sơ local đầu tiên.
 - **FR-02 (Quản lý môn học):** Thêm, sửa (tên, học kỳ, tín chỉ, điểm), xóa, chọn/bỏ chọn tính GPA từng môn và xem theo học kỳ. Cùng một môn được nhập nhiều lần để ghi nhận học lại.
 - **FR-03 (Tổng quan & GPA tích lũy):** Phân biệt tín chỉ tính GPA và tín chỉ đạt; tính GPA theo kỳ và tích lũy; điểm F vẫn tính GPA, không tính tín chỉ đạt. MVP không tự áp dụng quy tắc thay thế điểm học lại vì mỗi trường khác nhau.
@@ -51,7 +51,7 @@
 ## 7. Assumptions & Constraints
 - Ứng dụng chay client-side; dữ liệu nằm trên trình duyệt hiện tại và cần sao lưu khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.
 - Tài khoản không thể đăng nhập trên thiết bị khác hoặc xác minh email vì không có backend.
-- Khôi phục mật khẩu cần mã dự phòng; mất mã và quên mật khẩu thì không thể khôi phục.
+- Email và số điện thoại chỉ được so khớp với dữ liệu tài khoản cục bộ, không được xác minh quyền sở hữu. Mật khẩu tạm chỉ hiển thị tại trình duyệt này; không thể gửi nó qua email/SMS nếu không có backend.
 - Người có quyền truy cập hồ sơ trình duyệt có thể đọc/sửa localStorage và bỏ qua giao diện đăng nhập.
 - Quy che tung truong/khoa co the khac nhau; nguoi dung can doi chieu so tay sinh vien.
 

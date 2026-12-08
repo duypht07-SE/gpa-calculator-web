@@ -20,9 +20,9 @@ Mở `index.html` bằng trình duyệt hoặc chạy máy chủ tĩnh trong th�
 - Tính điểm học phần từ điểm thành phần và trọng số.
 - Ước lượng GPA mục tiêu tốt nghiệp và mô phỏng kết quả cho các môn còn lại.
 - Tùy chỉnh thang quy đổi, giao diện sáng/tối, tự lưu, sao lưu/khôi phục JSON và xuất CSV.
-- Đăng ký, đăng nhập, xác nhận mật khẩu, hiện/ẩn mật khẩu và khôi phục bằng mã dự phòng.
+- Đăng ký bằng email/số điện thoại duy nhất trong trình duyệt, đăng nhập, hiện/ẩn mật khẩu và khôi phục bằng mật khẩu tạm dùng một lần; sau đó bắt buộc đổi và xác nhận mật khẩu mới.
 
-Tài khoản cục bộ không xác minh email và không đồng bộ giữa thiết bị. Mật khẩu được băm qua Web Crypto API; dữ liệu GPA không được mã hóa trong localStorage. Mã dự phòng cần được lưu riêng để khôi phục mật khẩu. Kết quả GPA chỉ mang tính tham khảo; hãy đối chiếu sổ tay sinh viên.
+Tài khoản cục bộ không xác minh email/số điện thoại và không đồng bộ giữa thiết bị. Vì ứng dụng không có backend, mật khẩu tạm chỉ hiển thị trong trình duyệt, không được gửi qua email/SMS. Mật khẩu được băm qua Web Crypto API; dữ liệu GPA không được mã hóa trong localStorage. Kết quả GPA chỉ mang tính tham khảo; hãy đối chiếu sổ tay sinh viên.
 
 ## Công nghệ và cấu trúc
 
@@ -36,4 +36,4 @@ Không có bước build hay dependency bên thứ ba. Triển khai miễn phí 
 
 ## Phát triển và phát hành
 
-Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.5.0`.
+Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.6.0`.

@@ -16,8 +16,13 @@ function randomHex(byteLength) {
   const bytes = new Uint8Array(byteLength); crypto.getRandomValues(bytes); return hex(bytes);
 }
 function normalizeEmail(email) { return String(email || '').trim().toLowerCase(); }
-function normalizeRecoveryCode(code) { return String(code || '').replace(/[^a-f0-9]/gi, '').toLowerCase(); }
-function publicUser(account) { return { id: account.id, name: account.name, email: account.email }; }
+export function normalizePhone(phone) {
+  const normalized = String(phone || '').trim().replace(/[\s().-]/g, '');
+  return normalized.startsWith('+84') ? `0${normalized.slice(3)}` : normalized;
+}
+function publicUser(account) {
+  return { id: account.id, name: account.name, email: account.email, phone: account.phone || null, mustChangePassword: account.passwordChangeRequired === true };
+}
 
 function readAccounts(storage) {
   try {
@@ -32,15 +37,24 @@ function writeAccounts(accounts, storage) {
   catch { throw new AuthError('storage_unavailable', 'Trình duyệt không lưu được tài khoản. Hãy kiểm tra dung lượng hoặc cài đặt quyền riêng tư.'); }
 }
 
-function validateCredentials({ email, password, confirmPassword }) {
+function validateEmail(email) {
   const normalized = normalizeEmail(email);
   if (normalized.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new AuthError('invalid_email', 'Nhập địa chỉ email hợp lệ.');
+  return normalized;
+}
+
+function validatePhone(phone) {
+  const normalized = normalizePhone(phone);
+  if (!/^\+?[0-9]{9,15}$/.test(normalized)) throw new AuthError('invalid_phone', 'Nhập số điện thoại có 9–15 chữ số; có thể bắt đầu bằng dấu +.');
+  return normalized;
+}
+
+function validatePassword(password, confirmPassword) {
   if (typeof password !== 'string' || password.length < 8 || password.length > 128) throw new AuthError('weak_password', 'Mật khẩu cần từ 8 đến 128 ký tự.');
   if (!/\p{L}/u.test(password) || !/[0-9]/.test(password) || !/[~!@#$%^&*()_+]/.test(password)) {
     throw new AuthError('password_policy', 'Mật khẩu cần có chữ cái, chữ số và ít nhất một ký tự trong ~!@#$%^&*()_+.');
   }
   if (confirmPassword !== undefined && password !== confirmPassword) throw new AuthError('password_mismatch', 'Mật khẩu xác nhận chưa khớp.');
-  return normalized;
 }
 
 async function derivePasswordHash(password, saltHex, iterations = PASSWORD_ITERATIONS) {
@@ -50,9 +64,44 @@ async function derivePasswordHash(password, saltHex, iterations = PASSWORD_ITERA
   return hex(bits);
 }
 
-async function hashRecoveryCode(code) {
+export async function registerAccount({ name, email, phone, password, confirmPassword }, storage = globalThis.localStorage) {
   if (!globalThis.crypto?.subtle) throw new AuthError('crypto_unavailable', 'Trình duyệt chưa hỗ trợ mã hóa cần thiết. Hãy mở ứng dụng qua HTTPS hoặc localhost.');
-  return hex(await crypto.subtle.digest('SHA-256', encoder.encode(normalizeRecoveryCode(code))));
+  const normalizedEmail = validateEmail(email);
+  const normalizedPhone = validatePhone(phone);
+  validatePassword(password, confirmPassword);
+  const displayName = String(name || '').trim();
+  if (displayName.length < 2 || displayName.length > 60) throw new AuthError('invalid_name', 'Tên hiển thị cần từ 2 đến 60 ký tự.');
+  const accounts = readAccounts(storage);
+  if (accounts.some((account) => account.email === normalizedEmail)) throw new AuthError('email_exists', 'Email này đã đăng ký. Hãy đăng nhập hoặc dùng email khác.');
+  if (accounts.some((account) => account.phone && normalizePhone(account.phone) === normalizedPhone)) throw new AuthError('phone_exists', 'Số điện thoại này đã đăng ký. Hãy đăng nhập hoặc dùng số khác.');
+  const salt = randomHex(16);
+  const account = {
+    id: crypto.randomUUID?.() || randomHex(16), name: displayName, email: normalizedEmail, phone: normalizedPhone, salt,
+    passwordHash: await derivePasswordHash(password, salt), iterations: PASSWORD_ITERATIONS,
+    passwordChangeRequired: false, createdAt: new Date().toISOString(),
+  };
+  writeAccounts([...accounts, account], storage);
+  return { user: publicUser(account) };
+}
+
+export async function authenticate({ email, password }, storage = globalThis.localStorage) {
+  const normalizedEmail = normalizeEmail(email);
+  const accounts = readAccounts(storage);
+  const index = accounts.findIndex((item) => item.email === normalizedEmail);
+  if (index < 0 || typeof password !== 'string') throw new AuthError('invalid_login', 'Email hoặc mật khẩu chưa đúng.');
+  const account = accounts[index];
+  if (account.temporaryPasswordHash && account.temporaryPasswordSalt) {
+    const temporaryHash = await derivePasswordHash(password, account.temporaryPasswordSalt, account.temporaryPasswordIterations || account.iterations);
+    if (sameHash(temporaryHash, account.temporaryPasswordHash)) {
+      delete account.temporaryPasswordHash; delete account.temporaryPasswordSalt; delete account.temporaryPasswordIterations;
+      account.passwordChangeRequired = true;
+      writeAccounts(accounts, storage);
+      return publicUser(account);
+    }
+  }
+  const candidate = await derivePasswordHash(password, account.salt, account.iterations);
+  if (!sameHash(candidate, account.passwordHash)) throw new AuthError('invalid_login', 'Email hoặc mật khẩu chưa đúng.');
+  return publicUser(account);
 }
 
 function sameHash(a, b) {
@@ -62,55 +111,53 @@ function sameHash(a, b) {
   return difference === 0;
 }
 
-function makeRecoveryCode() {
-  const raw = randomHex(20);
-  return raw.match(/.{1,4}/g).join('-').toUpperCase();
-}
-
-export async function registerAccount({ name, email, password, confirmPassword }, storage = globalThis.localStorage) {
-  if (!globalThis.crypto?.subtle) throw new AuthError('crypto_unavailable', 'Trình duyệt chưa hỗ trợ mã hóa cần thiết. Hãy mở ứng dụng qua HTTPS hoặc localhost.');
-  const normalizedEmail = validateCredentials({ email, password, confirmPassword });
-  const displayName = String(name || '').trim();
-  if (displayName.length < 2 || displayName.length > 60) throw new AuthError('invalid_name', 'Tên hiển thị cần từ 2 đến 60 ký tự.');
+export async function issueTemporaryPassword({ email, phone }, storage = globalThis.localStorage) {
+  const normalizedEmail = validateEmail(email);
+  const normalizedPhone = validatePhone(phone);
   const accounts = readAccounts(storage);
-  if (accounts.some((account) => account.email === normalizedEmail)) throw new AuthError('email_exists', 'Email này đã có tài khoản trên trình duyệt. Hãy đăng nhập hoặc khôi phục mật khẩu.');
-  const salt = randomHex(16);
-  const recoveryCode = makeRecoveryCode();
-  const account = {
-    id: crypto.randomUUID?.() || randomHex(16), name: displayName, email: normalizedEmail, salt,
-    passwordHash: await derivePasswordHash(password, salt), iterations: PASSWORD_ITERATIONS,
-    recoveryHash: await hashRecoveryCode(recoveryCode), createdAt: new Date().toISOString(),
-  };
-  writeAccounts([...accounts, account], storage);
-  return { user: publicUser(account), recoveryCode };
+  const index = accounts.findIndex((account) => account.email === normalizedEmail && account.phone && normalizePhone(account.phone) === normalizedPhone);
+  if (index < 0) throw new AuthError('account_details_mismatch', 'Email hoặc số điện thoại chưa khớp với thông tin đã đăng ký.');
+  const temporaryPassword = randomHex(12).match(/.{1,4}/g).join('-').toUpperCase();
+  const temporaryPasswordSalt = randomHex(16);
+  const account = accounts[index];
+  account.temporaryPasswordSalt = temporaryPasswordSalt;
+  account.temporaryPasswordHash = await derivePasswordHash(temporaryPassword, temporaryPasswordSalt);
+  account.temporaryPasswordIterations = PASSWORD_ITERATIONS;
+  account.passwordChangeRequired = true;
+  account.temporaryPasswordIssuedAt = new Date().toISOString();
+  writeAccounts(accounts, storage);
+  return { temporaryPassword, user: publicUser(account) };
 }
 
-export async function authenticate({ email, password }, storage = globalThis.localStorage) {
-  const normalizedEmail = normalizeEmail(email);
-  const account = readAccounts(storage).find((item) => item.email === normalizedEmail);
-  if (!account || typeof password !== 'string') throw new AuthError('invalid_login', 'Email hoặc mật khẩu chưa đúng.');
-  const candidate = await derivePasswordHash(password, account.salt, account.iterations);
-  if (!sameHash(candidate, account.passwordHash)) throw new AuthError('invalid_login', 'Email hoặc mật khẩu chưa đúng.');
+export async function changePassword({ userId, password, confirmPassword }, storage = globalThis.localStorage) {
+  validatePassword(password, confirmPassword);
+  const accounts = readAccounts(storage);
+  const index = accounts.findIndex((account) => account.id === userId);
+  if (index < 0) throw new AuthError('account_not_found', 'Không tìm thấy tài khoản trên trình duyệt này.');
+  const salt = randomHex(16);
+  const account = accounts[index];
+  account.salt = salt;
+  account.passwordHash = await derivePasswordHash(password, salt);
+  account.iterations = PASSWORD_ITERATIONS;
+  account.passwordChangeRequired = false;
+  delete account.temporaryPasswordHash; delete account.temporaryPasswordSalt; delete account.temporaryPasswordIterations; delete account.temporaryPasswordIssuedAt;
+  account.passwordUpdatedAt = new Date().toISOString();
+  writeAccounts(accounts, storage);
   return publicUser(account);
 }
 
-export async function recoverAccount({ email, recoveryCode, password, confirmPassword }, storage = globalThis.localStorage) {
-  const normalizedEmail = validateCredentials({ email, password, confirmPassword });
+export function addPhoneToAccount(userId, phone, storage = globalThis.localStorage) {
+  const normalizedPhone = validatePhone(phone);
   const accounts = readAccounts(storage);
-  const index = accounts.findIndex((item) => item.email === normalizedEmail);
-  if (index < 0 || !accounts[index].recoveryHash || !sameHash(await hashRecoveryCode(recoveryCode), accounts[index].recoveryHash)) {
-    throw new AuthError('invalid_recovery', 'Email hoặc mã dự phòng chưa đúng.');
-  }
-  const salt = randomHex(16);
-  const previous = accounts[index];
-  accounts[index] = { ...previous, salt, passwordHash: await derivePasswordHash(password, salt), iterations: PASSWORD_ITERATIONS, passwordUpdatedAt: new Date().toISOString() };
+  const index = accounts.findIndex((account) => account.id === userId);
+  if (index < 0) throw new AuthError('account_not_found', 'Không tìm thấy tài khoản trên trình duyệt này.');
+  if (accounts.some((account, i) => i !== index && account.phone && normalizePhone(account.phone) === normalizedPhone)) throw new AuthError('phone_exists', 'Số điện thoại này đã đăng ký với tài khoản khác.');
+  accounts[index].phone = normalizedPhone;
   writeAccounts(accounts, storage);
-  return { user: publicUser(accounts[index]) };
+  return publicUser(accounts[index]);
 }
 
-export function startSession(user, sessions = globalThis.sessionStorage) {
-  sessions.setItem(SESSION_KEY, user.id);
-}
+export function startSession(user, sessions = globalThis.sessionStorage) { sessions.setItem(SESSION_KEY, user.id); }
 
 export function endSession(sessions = globalThis.sessionStorage) {
   try { sessions.removeItem(SESSION_KEY); } catch { /* Private browsing may block session storage. */ }
@@ -126,7 +173,3 @@ export function currentSession(storage = globalThis.localStorage, sessions = glo
 }
 
 export function dataKeyForUser(user) { return storageKeyForUser(user.id); }
-
-export function recoveryCodeText(code) {
-  return `Mã khôi phục tài khoản GPA của tôi\n\n${code}\n\nGiữ mã này ở nơi an toàn. Mã có thể dùng lại nếu cần đặt lại mật khẩu.\nMã chỉ hoạt động trên trình duyệt và thiết bị đã tạo tài khoản.`;
-}
