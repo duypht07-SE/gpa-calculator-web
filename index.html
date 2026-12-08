@@ -2,48 +2,78 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5fb">
-  <meta name="description" content="Công cụ miễn phí theo dõi GPA, tính điểm học phần và lập mục tiêu tốt nghiệp.">
-  <title>GPA của tôi — theo dõi hành trình học tập</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Theo dõi GPA, tính điểm môn và lập mục tiêu tốt nghiệp miễn phí.">
+  <title>GPA của tôi: tính điểm và mục tiêu ra trường</title>
   <link rel="stylesheet" href="src/css/styles.css">
   <script type="module" src="src/js/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="GPA của tôi, về đầu trang"><span class="brand-icon">g.</span><span>GPA <strong>của tôi</strong><small>KHÔNG GIAN HỌC TẬP CỦA BẠN</small></span></a>
-    <div class="top-actions"><span id="save-status" role="status" aria-live="polite">Lưu trên thiết bị này</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng tối">◐</button></div>
-  </header>
-  <main id="home" class="shell">
-    <section class="hero">
-      <div><p class="eyebrow">HỌC KỲ NÀY, BẠN ĐANG Ở ĐÂU?</p><h1>Mỗi bước tiến<br><span>đều đáng ghi nhận.</span></h1><p class="intro">Theo dõi điểm số, hiểu tiến độ và lên kế hoạch cho chặng đường tiếp theo.</p></div>
-      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="spark">✳</div><div class="hero-score">4.0<small>YOUR PACE</small></div><span class="float-tag">✦ one day at a time</span></div>
+  <main class="wrap">
+    <header class="page-head">
+      <div><span class="badge">Học tập từng bước, tiến bộ từng ngày ✦</span><h1>GPA của tôi</h1><p class="sub">Ghi lại hành trình học tập, xem mình đang ở đâu và lên kế hoạch cho chặng tiếp theo.</p></div>
+      <div class="head-tools"><span id="save-status" role="status" aria-live="polite">Dữ liệu lưu trên thiết bị</span><button class="theme-button" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">◐</button></div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chức năng GPA">
+      <button type="button" role="tab" data-t="tq" aria-selected="true"><span class="e">📊</span>Tổng quan</button>
+      <button type="button" role="tab" data-t="gpa" aria-selected="false"><span class="e">📝</span>Bảng điểm</button>
+      <button type="button" role="tab" data-t="mon" aria-selected="false"><span class="e">🧮</span>Điểm môn</button>
+      <button type="button" role="tab" data-t="mp" aria-selected="false"><span class="e">🎲</span>Mô phỏng</button>
+      <button type="button" role="tab" data-t="muctieu" aria-selected="false"><span class="e">🎯</span>Mục tiêu</button>
+      <button type="button" role="tab" data-t="cd" aria-selected="false"><span class="e">⚙️</span>Cài đặt</button>
+    </nav>
+
+    <section data-tab="tq">
+      <p class="eyebrow">BỨC TRANH HỌC TẬP CỦA BẠN</p><h2>Tổng quan học tập</h2>
+      <div class="stats-grid" aria-label="Tổng quan GPA">
+        <article class="stat-card stat-primary"><small>GPA TÍCH LŨY</small><strong id="overall-gpa">—</strong><span>trên thang điểm 4.00</span></article>
+        <article class="stat-card"><small>TÍN CHỈ ĐẠT</small><strong><b id="earned-credits">0</b><em> TC</em></strong><span id="credit-context">Chưa có dữ liệu môn học</span></article>
+        <article class="stat-card"><small>MÔN ĐÃ HỌC</small><strong><b id="course-count">0</b><em> môn</em></strong><span>có điểm trong bảng điểm</span></article>
+      </div>
+      <h3>Tiến độ chương trình</h3><div class="prog"><i id="credit-progress"></i></div><p class="meta">Tín chỉ đạt so với tổng tín chỉ chương trình.</p>
+      <h3>GPA theo học kỳ</h3><div class="semester-list" id="semester-list"><p class="muted">GPA theo học kỳ sẽ hiện ở đây.</p></div>
+      <p class="note">GPA được tính theo tín chỉ. Quy chế từng trường có thể khác nhau; hãy đối chiếu với sổ tay sinh viên.</p>
     </section>
-    <div class="stats-grid" aria-label="Tổng quan học tập">
-      <article class="stat-card stat-primary"><div class="stat-label">GPA TÍCH LŨY <span>↗</span></div><strong id="overall-gpa">—</strong><div class="stat-foot">trên thang điểm 4.00</div><div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-      <article class="stat-card"><div class="stat-label">TÍN CHỈ ĐẠT <span class="stat-icon">◉</span></div><strong><span id="earned-credits">0</span><small> TC</small></strong><div class="stat-foot" id="credit-context">Chưa có dữ liệu môn học</div><div class="progress-track"><span id="credit-progress"></span></div></article>
-      <article class="stat-card"><div class="stat-label">MÔN ĐÃ HỌC <span class="stat-icon">▤</span></div><strong><span id="course-count">0</span><small> môn</small></strong><div class="stat-foot">có điểm trong bảng điểm</div><div class="course-dots" aria-hidden="true">● ● ● ● ● ● ●</div></article>
-    </div>
-    <div class="content-grid">
-      <section class="panel courses-panel">
-        <div class="panel-heading"><div><p class="eyebrow">BẢNG ĐIỂM</p><h2>Môn học của bạn</h2></div><button class="button button-dark" id="open-course" type="button">＋ Thêm môn học</button></div>
-        <div class="table-wrap"><table><thead><tr><th>MÔN HỌC</th><th>HỌC KỲ</th><th>TÍN CHỈ</th><th>ĐIỂM</th><th></th></tr></thead><tbody id="course-list"></tbody></table><div class="empty-state" id="empty-courses"><div class="empty-icon">✳</div><strong>Chặng đường bắt đầu từ đây</strong><p>Thêm môn học đầu tiên để xem GPA của bạn thay đổi.</p><button class="button button-soft" id="empty-add" type="button">＋ Thêm môn học đầu tiên</button></div></div>
-        <p class="table-note">* Môn chưa có điểm chưa được tính vào GPA. Kết quả tham khảo theo thang quy đổi bạn chọn.</p>
-      </section>
-      <aside class="side-column">
-        <section class="panel semester-panel"><div class="panel-heading"><div><p class="eyebrow">NHỊP ĐỘ HỌC TẬP</p><h2>GPA theo kỳ</h2></div><span class="sparkle">✦</span></div><div class="semester-list" id="semester-list"><p class="muted">GPA theo học kỳ sẽ hiện ở đây.</p></div><div class="chart-legend"><span><i></i> GPA mỗi kỳ</span><span>Thang 4.0</span></div></section>
-        <section class="goal-card"><div class="goal-top"><span class="goal-icon">✦</span><span class="eyebrow">MỤC TIÊU CỦA BẠN</span></div><h2>Hướng đến<br>tốt nghiệp.</h2><p>Đặt mục tiêu GPA và tổng tín chỉ để xem bạn cần bao nhiêu cho chặng cuối.</p><form id="goal-form" class="goal-form"><label for="target-gpa">GPA mục tiêu</label><div class="goal-input-row"><input id="target-gpa" type="number" min="0" max="4" step="0.01" placeholder="3.20"><button class="button button-dark" type="submit">Tính toán ↗</button></div><label for="total-credits">Tổng tín chỉ chương trình</label><input id="total-credits" type="number" min="1" max="500" step="1" placeholder="120"></form><div id="goal-result" class="goal-result" aria-live="polite">Nhập mục tiêu để bắt đầu lập kế hoạch.</div></section>
-      </aside>
-    </div>
-    <section class="panel tools-panel"><div class="panel-heading"><div><p class="eyebrow">CÔNG CỤ CỦA BẠN</p><h2>Lên kế hoạch tốt hơn</h2></div></div><div class="tools-grid">
-      <article class="tool-card"><div class="tool-icon lavender">⌗</div><h3>Tính điểm học phần</h3><p>Thử các thành phần điểm và trọng số để biết điểm tổng kết dự kiến.</p><form id="component-form" class="component-form"><div id="component-rows"><div class="component-row"><input aria-label="Tên thành phần" value="Quá trình" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="40"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div><div class="component-row"><input aria-label="Tên thành phần" value="Cuối kỳ" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="60"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div></div><div class="tool-actions"><button class="text-button" id="add-component" type="button">＋ Thêm đầu điểm</button><button class="button button-soft" type="submit">Tính điểm</button></div><div id="component-result" class="inline-result" aria-live="polite">Tổng trọng số nên bằng 100%.</div></form></article>
-      <article class="tool-card sim-card"><div class="tool-icon peach">↗</div><h3>Mô phỏng GPA</h3><p>Ước lượng GPA nếu đạt một mức điểm trung bình cho số tín chỉ còn lại.</p><form id="simulation-form" class="sim-form"><label for="sim-credits">Tín chỉ còn lại</label><input id="sim-credits" type="number" min="0" max="500" placeholder="Ví dụ: 30"><label for="sim-grade">GPA dự kiến cho phần còn lại</label><input id="sim-grade" type="number" min="0" max="4" step="0.01" placeholder="Ví dụ: 3.50"><button class="button button-soft" type="submit">Mô phỏng kết quả</button></form><div id="simulation-result" class="inline-result" aria-live="polite">Mô phỏng không làm thay đổi bảng điểm.</div></article>
-    </div></section>
-    <details class="scale-settings"><summary>⚙ Cài đặt thang điểm quy đổi</summary><p>Nhập ngưỡng tối thiểu hệ 10 cho từng điểm chữ. Ngưỡng cần giảm dần từ A đến D.</p><form id="scale-form"><div id="scale-fields" class="scale-fields"></div><div class="tool-actions"><button class="text-button" id="reset-scale" type="button">Dùng thang mặc định</button><button class="button button-soft" type="submit">Lưu thang điểm</button></div><div id="scale-result" class="inline-result" aria-live="polite">Thang mặc định: A≥8.5, B+≥8.0, B≥7.0, C+≥6.5, C≥5.5, D+≥5.0, D≥4.0.</div></form></details>
-    <section class="bottom-bar"><div><strong>Dữ liệu của bạn thuộc về bạn.</strong><span>Mọi thông tin chỉ lưu trong trình duyệt trên thiết bị này.</span></div><div class="bottom-actions"><button class="text-button" id="export-csv" type="button">↓ Xuất CSV</button><button class="text-button" id="backup-json" type="button">↓ Sao lưu</button><label class="text-button file-label" for="restore-json">↑ Khôi phục<input id="restore-json" type="file" accept="application/json,.json" hidden></label></div></section>
-    <footer>Được làm với sự kiên nhẫn <span>✳</span> và một chút cà phê. <a href="docs/01_Analysis_Requirements.md">Tài liệu dự án</a></footer>
+
+    <section data-tab="gpa" hidden>
+      <h2>Bảng điểm: từng môn, từng bước</h2><p class="hint">Thêm môn theo học kỳ, tín chỉ và điểm. Môn chưa có điểm chưa được tính vào GPA; bạn có thể bỏ chọn môn không tính GPA.</p>
+      <div class="list-top"><span id="save-status-list" class="muted">Bảng điểm cá nhân</span><button class="pri" id="open-course" type="button">＋ Thêm môn học</button></div>
+      <div class="scroll"><table><thead><tr><th>MÔN HỌC</th><th>HỌC KỲ</th><th>TÍN CHỈ</th><th>ĐIỂM CHỮ</th><th></th></tr></thead><tbody id="course-list"></tbody></table>
+        <div class="empty-state" id="empty-courses"><strong>Chưa có môn học nào</strong><p>Thêm môn đầu tiên để bắt đầu theo dõi GPA.</p><button class="pri" id="empty-add" type="button">＋ Thêm môn học</button></div>
+      </div><p class="note">* Bạn có thể nhập điểm hệ 10 hoặc nhập trực tiếp điểm hệ 4.</p>
+    </section>
+
+    <section data-tab="mon" hidden>
+      <h2>Tính điểm môn học</h2><p class="hint">Nhập điểm thành phần và trọng số theo đề cương. Tổng trọng số cần bằng 100% để tính điểm tổng kết.</p>
+      <div id="component-rows"><div class="component-row"><input aria-label="Tên thành phần" value="Quá trình" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="40"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div><div class="component-row"><input aria-label="Tên thành phần" value="Cuối kỳ" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="60"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div></div>
+      <form id="component-form"><div class="row"><button class="text-button" id="add-component" type="button">＋ Thêm đầu điểm</button><button class="pri" type="submit">Tính điểm</button></div></form><div id="component-result" class="verdict" aria-live="polite">Tổng trọng số nên bằng 100%.</div>
+    </section>
+
+    <section data-tab="mp" hidden>
+      <h2>Mô phỏng GPA</h2><p class="hint">Thử một kịch bản cho các tín chỉ còn lại. Mô phỏng không làm thay đổi bảng điểm thật.</p>
+      <form id="simulation-form" class="grid"><div><label for="sim-credits">Tín chỉ còn lại</label><input id="sim-credits" type="number" min="0" max="500" placeholder="Ví dụ: 30"></div><div><label for="sim-grade">GPA dự kiến phần còn lại</label><input id="sim-grade" type="number" min="0" max="4" step="0.01" placeholder="Ví dụ: 3.50"></div><div class="s2"><button class="pri" type="submit">Mô phỏng kết quả</button></div></form>
+      <div id="simulation-result" class="verdict" aria-live="polite">Nhập tín chỉ và GPA dự kiến để xem kết quả.</div>
+    </section>
+
+    <section data-tab="muctieu" hidden>
+      <h2>Mục tiêu ra trường</h2><p class="hint">Nhập GPA mong muốn và tổng tín chỉ chương trình để tính mức điểm trung bình cần đạt cho phần còn lại.</p>
+      <form id="goal-form" class="grid"><div><label for="target-gpa">GPA mục tiêu (hệ 4)</label><input id="target-gpa" type="number" min="0" max="4" step="0.01" placeholder="3.20"></div><div><label for="total-credits">Tổng tín chỉ chương trình</label><input id="total-credits" type="number" min="1" max="500" step="1" placeholder="120"></div><div class="s2"><button class="pri" type="submit">Tính mục tiêu</button></div></form>
+      <div id="goal-result" class="verdict" aria-live="polite">Nhập mục tiêu để bắt đầu lập kế hoạch.</div>
+    </section>
+
+    <section data-tab="cd" hidden>
+      <h2>Cài đặt và dữ liệu</h2><h3>Thang điểm quy đổi từ hệ 10</h3><p class="hint">Đặt ngưỡng điểm chữ theo quy chế của trường bạn. Ngưỡng giảm dần từ A đến D.</p>
+      <form id="scale-form"><div id="scale-fields" class="scale-fields"></div><div class="row"><button class="text-button" id="reset-scale" type="button">Dùng thang mặc định</button><button class="pri" type="submit">Lưu thang điểm</button></div><div id="scale-result" class="note" aria-live="polite">Thang mặc định: A≥8.5, B+≥8.0, B≥7.0, C+≥6.5, C≥5.5, D+≥5.0, D≥4.0.</div></form>
+      <h3>Sao lưu dữ liệu</h3><p class="hint">Dữ liệu nằm trong trình duyệt trên thiết bị này. Tải bản sao lưu trước khi xóa dữ liệu duyệt web hoặc đổi thiết bị.</p>
+      <div class="row"><button id="export-csv" type="button">Xuất CSV</button><button id="backup-json" type="button">Tải file sao lưu JSON</button><label class="file-label" for="restore-json">Khôi phục từ file<input id="restore-json" type="file" accept="application/json,.json" hidden></label></div>
+    </section>
+
+    <footer>GPA của tôi <span>✦</span> dữ liệu chỉ lưu trên thiết bị của bạn.</footer>
   </main>
-  <dialog id="course-dialog" class="course-dialog"><form id="course-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">BẢNG ĐIỂM CỦA BẠN</p><h2 id="dialog-title">Thêm môn học</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Đóng">×</button></div><input id="course-id" type="hidden"><label for="course-name">Tên môn học</label><input id="course-name" required maxlength="100" placeholder="Ví dụ: Cơ sở dữ liệu"><div class="field-row"><div><label for="course-semester">Học kỳ</label><input id="course-semester" maxlength="40" placeholder="Ví dụ: HK1 2026"></div><div><label for="course-credits">Số tín chỉ</label><input id="course-credits" type="number" required min="0.5" max="50" step="0.5" placeholder="3"></div></div><div class="field-row"><div><label for="course-grade">Điểm hệ 10</label><input id="course-grade" type="number" min="0" max="10" step="0.1" placeholder="Để trống nếu chưa có"></div><div><label for="course-grade4">Điểm hệ 4 (tùy chọn)</label><input id="course-grade4" type="number" min="0" max="4" step="0.01" placeholder="Ghi đè quy đổi"></div></div><label class="check-label"><input id="course-included" type="checkbox" checked> Tính môn này vào GPA</label><div class="dialog-actions"><button class="button button-soft" id="cancel-course" type="button">Hủy</button><button class="button button-dark" type="submit">Lưu môn học</button></div></form></dialog>
+
+  <dialog id="course-dialog" class="course-dialog"><form id="course-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">BẢNG ĐIỂM CỦA BẠN</p><h2 id="dialog-title">Thêm môn học</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Đóng">×</button></div><input id="course-id" type="hidden"><label for="course-name">Tên môn học</label><input id="course-name" required maxlength="100" placeholder="Ví dụ: Cơ sở dữ liệu"><div class="field-row"><div><label for="course-semester">Học kỳ</label><input id="course-semester" maxlength="40" placeholder="Ví dụ: HK1 2026"></div><div><label for="course-credits">Số tín chỉ</label><input id="course-credits" type="number" required min="0.5" max="50" step="0.5" placeholder="3"></div></div><div class="field-row"><div><label for="course-grade">Điểm hệ 10</label><input id="course-grade" type="number" min="0" max="10" step="0.1" placeholder="Để trống nếu chưa có"></div><div><label for="course-grade4">Điểm hệ 4 (tùy chọn)</label><input id="course-grade4" type="number" min="0" max="4" step="0.01" placeholder="Ghi đè quy đổi"></div></div><label class="check-label"><input id="course-included" type="checkbox" checked> Tính môn này vào GPA</label><div class="dialog-actions"><button class="cancel-button" id="cancel-course" type="button">Hủy</button><button class="pri" type="submit">Lưu môn học</button></div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

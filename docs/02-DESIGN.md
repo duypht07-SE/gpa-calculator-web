@@ -68,11 +68,11 @@ Use cases chính: quản lý môn; xem GPA tổng/kỳ; tính điểm thành ph�
 
 ## 5. Giao diện
 
-- Thanh đầu trang: tên ứng dụng, trạng thái lưu cục bộ, chuyển giao diện sáng/tối.
-- Thẻ tổng quan: GPA tích lũy, tín chỉ đã tính, tín chỉ đạt; nội dung giải thích quy tắc.
-- Biểu mẫu môn học: tên, kỳ, tín chỉ, điểm hệ 10/4, checkbox tính GPA; bảng có sửa/xóa.
-- Các khu riêng: điểm thành phần, mục tiêu tốt nghiệp, mô phỏng, sao lưu và thang điểm.
-- Mobile: một cột, nút chạm cao tối thiểu 44px, bảng có thể cuộn ngang; desktop dùng lưới nhiều cột.
+- Bố cục bám mẫu HTML tham khảo: khung trung tâm tối đa 860px, nền chấm, badge vàng, thẻ viền xanh đậm có bóng lệch và thanh tab sticky có biểu tượng.
+- Sáu tab độc lập: Tổng quan, Bảng điểm, Điểm môn, Mô phỏng, Mục tiêu và Cài đặt. Tab được phản ánh vào URL hash để có thể mở trực tiếp.
+- Tổng quan hiển thị GPA, tín chỉ đạt, số môn, tiến độ chương trình và GPA theo kỳ.
+- Bảng điểm quản lý môn; các tab còn lại nhóm đúng chức năng tương ứng. Header có trạng thái lưu cục bộ và chuyển sáng/tối.
+- Mobile: tab cuộn ngang, biểu mẫu xếp cột, bảng có thể cuộn ngang; desktop giữ khung đọc hẹp, tập trung.
 - Accessibility: label rõ ràng, lỗi bằng văn bản, trạng thái lưu dùng `aria-live`, focus bàn phím nhìn thấy được, không chỉ dùng màu để truyền trạng thái.
 
 ## 6. Thành phần và API

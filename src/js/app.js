@@ -212,4 +212,18 @@ $('#restore-json').addEventListener('change', async (event) => {
   } catch { announce('File không hợp lệ. Dữ liệu hiện tại chưa thay đổi.'); }
 });
 
+const TAB_KEYS = ['tq', 'gpa', 'mon', 'mp', 'muctieu', 'cd'];
+function showTab(tab, updateAddress = false) {
+  const selected = TAB_KEYS.includes(tab) ? tab : 'tq';
+  document.querySelectorAll('[data-tab]').forEach((panel) => { panel.hidden = panel.dataset.tab !== selected; });
+  document.querySelectorAll('.tabs [data-t]').forEach((button) => { button.setAttribute('aria-selected', String(button.dataset.t === selected)); });
+  if (updateAddress) history.replaceState(null, '', `#${selected}`);
+}
+document.querySelectorAll('.tabs [data-t]').forEach((button) => button.addEventListener('click', () => {
+  showTab(button.dataset.t, true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
 render();
+showTab(location.hash.slice(1));
