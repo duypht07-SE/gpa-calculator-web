@@ -10,6 +10,6 @@
 
 ## Enable free GitHub Pages
 
-Trong GitHub repository, mở **Settings → Pages**, chọn **Deploy from a branch**, branch `main`, folder `/(root)`, rồi Save. GitHub Pages host HTML/CSS/JS tĩnh miễn phí. Không upload dữ liệu sinh viên, secret hoặc file backup lên repository. Sau lần triển khai đầu, mở URL Pages được GitHub hiển thị và kiểm tra trên cả desktop/mobile.
+Workflow `.github/workflows/pages.yml` triển khai site tĩnh khi có commit lên `main` hoặc chạy thủ công. Lần đầu, mở **Actions** và xác nhận workflow được phép chạy; nếu GitHub yêu cầu chọn nguồn Pages, vào **Settings → Pages** và chọn **GitHub Actions**. Theo dõi job Deploy; URL được ghi ở environment `github-pages` và trong **Settings → Pages**. GitHub Pages host HTML/CSS/JS tĩnh miễn phí. Không upload dữ liệu sinh viên, secret hoặc file backup lên repository. Sau lần triển khai đầu, mở URL Pages được GitHub hiển thị và kiểm tra trên cả desktop/mobile.
 
 Mỗi lần phát hành, cập nhật `CHANGELOG.md`, chạy kiểm thử và tạo tag mới (`v0.3.1`, `v0.4.0`...). Không thay đổi tag release đã phát hành; dùng tag mới để giữ lịch sử có thể đối chiếu.
