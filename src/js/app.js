@@ -70,6 +70,19 @@ document.querySelectorAll('.password-toggle').forEach((button) => button.addEven
   button.textContent = input.type === 'password' ? 'Hiện' : 'Ẩn';
 }));
 
+for (const formId of ['login-form', 'register-form', 'reset-form']) {
+  const form = document.getElementById(formId);
+  form.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]):not([disabled])')];
+    const next = fields[fields.indexOf(event.target) + 1];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+}
+
 $('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
   try {

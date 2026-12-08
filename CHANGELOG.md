@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.1 — 2026-12-08
+
+- Nhấn Enter trong form đăng nhập, đăng ký và khôi phục sẽ chuyển tới trường tiếp theo; Enter ở trường cuối gửi form.
+- Không can thiệp Enter khi đang nhập bằng bộ gõ tiếng Việt.
+
 ## v0.5.0 — 2026-12-08
 
 - Thêm đăng ký, đăng nhập, xác nhận mật khẩu, hiện/ẩn mật khẩu, đăng xuất và khôi phục bằng mã dự phòng.
