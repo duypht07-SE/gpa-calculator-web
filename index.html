@@ -11,9 +11,44 @@
 </head>
 <body>
   <main class="wrap">
+    <section id="auth-view" class="auth-card">
+      <header class="auth-heading"><span class="badge">GPA CỦA TÔI · TÀI KHOẢN CỤC BỘ</span><h1>Chào bạn,</h1><p class="sub">Đăng nhập để tiếp tục hành trình học tập của mình.</p></header>
+      <div class="auth-switch" role="group" aria-label="Chọn thao tác tài khoản"><button type="button" data-auth-panel="login" aria-pressed="true">Đăng nhập</button><button type="button" data-auth-panel="register" aria-pressed="false">Tạo tài khoản</button></div>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <form id="login-form" class="auth-form" novalidate>
+        <h2>Đăng nhập</h2><p class="hint">Nhập email và mật khẩu đã đăng ký trên trình duyệt này.</p>
+        <label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required maxlength="254" placeholder="ban@email.com">
+        <label for="login-password">Mật khẩu</label><div class="password-field"><input id="login-password" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" data-password-target="login-password">Hiện</button></div>
+        <button class="pri auth-submit" type="submit">Đăng nhập</button><button type="button" class="text-button" data-auth-panel="reset">Quên mật khẩu?</button>
+      </form>
+      <form id="register-form" class="auth-form" hidden novalidate>
+        <h2>Tạo tài khoản</h2><p class="hint">Tài khoản chỉ tồn tại trên thiết bị và trình duyệt này.</p>
+        <label for="register-name">Tên hiển thị</label><input id="register-name" type="text" autocomplete="name" required minlength="2" maxlength="60" placeholder="Tên của bạn">
+        <label for="register-email">Email</label><input id="register-email" type="email" autocomplete="email" required maxlength="254" placeholder="ban@email.com">
+        <label for="register-password">Mật khẩu <span class="label-hint">ít nhất 10 ký tự</span></label><div class="password-field"><input id="register-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="register-password">Hiện</button></div>
+        <label for="register-confirm">Xác nhận mật khẩu</label><div class="password-field"><input id="register-confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="register-confirm">Hiện</button></div>
+        <button class="pri auth-submit" type="submit">Tạo tài khoản</button>
+      </form>
+      <form id="reset-form" class="auth-form" hidden novalidate>
+        <h2>Khôi phục mật khẩu</h2><p class="hint">Dùng mã dự phòng đã lưu khi tạo tài khoản. Ứng dụng không gửi email khôi phục.</p>
+        <label for="reset-email">Email tài khoản</label><input id="reset-email" type="email" autocomplete="email" required maxlength="254" placeholder="ban@email.com">
+        <label for="reset-code">Mã dự phòng</label><input id="reset-code" type="text" autocomplete="off" required spellcheck="false" placeholder="Ví dụ: A1B2-C3D4-…">
+        <label for="reset-password">Mật khẩu mới <span class="label-hint">ít nhất 10 ký tự</span></label><div class="password-field"><input id="reset-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="reset-password">Hiện</button></div>
+        <label for="reset-confirm">Xác nhận mật khẩu mới</label><div class="password-field"><input id="reset-confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="password-toggle" data-password-target="reset-confirm">Hiện</button></div>
+        <button class="pri auth-submit" type="submit">Đặt lại mật khẩu</button><button type="button" class="text-button" data-auth-panel="login">Quay lại đăng nhập</button>
+      </form>
+      <div id="recovery-panel" class="auth-form recovery-panel" hidden>
+        <h2 id="recovery-title">Lưu mã dự phòng</h2><p class="hint">Mã chỉ hiển thị lần này. Hãy tải xuống hoặc lưu vào trình quản lý mật khẩu; bạn cần mã này nếu quên mật khẩu.</p>
+        <code id="recovery-code" class="recovery-code"></code><div class="row"><button type="button" id="copy-recovery">Sao chép mã</button><button type="button" id="download-recovery">Tải mã dự phòng</button></div>
+        <label class="recovery-confirm"><input id="recovery-saved" type="checkbox"> Tôi đã lưu mã dự phòng ở nơi an toàn</label>
+        <button type="button" class="pri auth-submit" id="continue-after-recovery" disabled>Tiếp tục vào ứng dụng</button>
+      </div>
+      <aside class="auth-limit"><strong>Lưu ý về tài khoản cục bộ</strong><p>Email không được xác minh và tài khoản không đồng bộ giữa thiết bị. Đăng nhập chỉ khóa giao diện; dữ liệu GPA trong trình duyệt không được mã hóa và có thể được đọc bởi người có quyền truy cập cùng hồ sơ trình duyệt.</p></aside>
+    </section>
+    <div id="app-view" hidden>
     <header class="page-head">
       <div><span class="badge">Học tập từng bước, tiến bộ từng ngày ✦</span><h1>GPA của tôi</h1><p class="sub">Ghi lại hành trình học tập, xem mình đang ở đâu và lên kế hoạch cho chặng tiếp theo.</p></div>
-      <div class="head-tools"><span id="save-status" role="status" aria-live="polite">Dữ liệu lưu trên thiết bị</span><button class="theme-button" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">◐</button></div>
+      <div class="head-tools"><span id="account-label"></span><span id="save-status" role="status" aria-live="polite">Đã lưu</span><button class="theme-button" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">◐</button><button class="logout-button" id="logout" type="button">Đăng xuất</button></div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Chức năng GPA">
@@ -71,6 +106,7 @@
     </section>
 
     <footer>GPA của tôi <span>✦</span> dữ liệu chỉ lưu trên thiết bị của bạn.</footer>
+    </div>
   </main>
 
   <dialog id="course-dialog" class="course-dialog"><form id="course-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">BẢNG ĐIỂM CỦA BẠN</p><h2 id="dialog-title">Thêm môn học</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Đóng">×</button></div><input id="course-id" type="hidden"><label for="course-name">Tên môn học</label><input id="course-name" required maxlength="100" placeholder="Ví dụ: Cơ sở dữ liệu"><div class="field-row"><div><label for="course-semester">Học kỳ</label><input id="course-semester" maxlength="40" placeholder="Ví dụ: HK1 2026"></div><div><label for="course-credits">Số tín chỉ</label><input id="course-credits" type="number" required min="0.5" max="50" step="0.5" placeholder="3"></div></div><div class="field-row"><div><label for="course-grade">Điểm hệ 10</label><input id="course-grade" type="number" min="0" max="10" step="0.1" placeholder="Để trống nếu chưa có"></div><div><label for="course-grade4">Điểm hệ 4 (tùy chọn)</label><input id="course-grade4" type="number" min="0" max="4" step="0.01" placeholder="Ghi đè quy đổi"></div></div><label class="check-label"><input id="course-included" type="checkbox" checked> Tính môn này vào GPA</label><div class="dialog-actions"><button class="cancel-button" id="cancel-course" type="button">Hủy</button><button class="pri" type="submit">Lưu môn học</button></div></form></dialog>

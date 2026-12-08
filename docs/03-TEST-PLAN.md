@@ -14,6 +14,11 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 | UT-04 | Unit | GPA grouped by semester | Each semester has credit-weighted GPA |
 | UT-05 | Unit/boundary | Target GPA possible, already achieved, unreachable, credits complete, invalid total | Correct status and required GPA |
 | UT-06 | Unit | Component weights equal 100, differ from 100, invalid score | Weighted score or clear failure status |
+| UT-07 | Unit/security | Register with matching/mismatched confirmation; login correct/wrong password; reset with valid/invalid recovery code | No plaintext password stored; only valid credentials/code work; reset changes password |
+| UT-08 | Unit/data | First local account after legacy anonymous data exists | State migrates to the first account key and old shared key is removed |
+| AT-07 | Acceptance | Register, view/download recovery code, require saved confirmation, then enter app | Account is created and data is scoped to its ID |
+| AT-08 | Acceptance | Logout, switch accounts, refresh, log in again | Session gates the app and each profile shows only its own GPA state |
+| AT-09 | Acceptance | Reset password with correct and incorrect recovery codes | Wrong code is rejected; correct code changes password; old password no longer works |
 | AT-01 | Acceptance | Add, edit and delete course | Table and overview update; deleting requests confirmation |
 | AT-02 | Acceptance | Add an ungraded course and toggle GPA inclusion | Registration credits update; GPA only uses eligible graded courses |
 | AT-03 | Acceptance | Enter component weights and scores | Result appears only when all inputs are valid and weights total 100% |
@@ -23,9 +28,9 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 
 ## Automated results
 
-Run `npm test` (or `node --test`). Latest result: **10 tests passed, 0 failed**. `node --check` passed for all three JavaScript modules and `git diff --check` found no whitespace errors. Automated tests exercise conversion thresholds, weighted GPA and F, empty state, semester summary, goal feasibility, component weighting, state validation, persistence, and CSV escaping.
+Run `npm test` (or `node --test`). Latest result: **13 tests passed, 0 failed**. `node --check` passed for all JavaScript modules and `git diff --check` found no whitespace errors. Automated tests exercise account registration/login/recovery, per-user storage and migration, conversion thresholds, weighted GPA and F, empty state, semester summary, goal feasibility, component weighting, state validation, persistence, and CSV escaping.
 
-Browser acceptance cases AT-01–AT-06 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
+Browser acceptance cases AT-01–AT-09 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
 
 ## Acceptance note
 

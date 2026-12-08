@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_STATE, STORAGE_KEY, csvForCourses, loadState, saveState, validateState } from '../src/js/storage.js';
+import { EMPTY_STATE, STORAGE_KEY, csvForCourses, loadState, migrateLegacyState, saveState, storageKeyForUser, validateState } from '../src/js/storage.js';
 
 function memoryStorage(initial = null) {
   const values = new Map(initial === null ? [] : [[STORAGE_KEY, initial]]);
-  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
 }
 
 test('accepts the empty state and rejects unknown schema versions', () => {
@@ -33,4 +33,24 @@ test('exports CSV with UTF-8 BOM and escapes commas, quotes, and line breaks', (
   assert.ok(csv.startsWith('\uFEFF'));
   assert.ok(csv.includes('"CSDL, ""nâng cao"""'));
   assert.ok(csv.includes('Môn học'));
+});
+
+test('migrates the previous anonymous browser data into the first local account only once', () => {
+  const store = memoryStorage();
+  const legacy = { ...structuredClone(EMPTY_STATE), courses: [{ id: 'legacy', name: 'Đại số', semester: '', credits: 3, grade10: 8, grade4: null, includeInGpa: true }] };
+  saveState(legacy, store);
+  assert.equal(migrateLegacyState('first-user', store), true);
+  assert.equal(store.getItem(STORAGE_KEY), null);
+  assert.deepEqual(loadState(store, storageKeyForUser('first-user')), legacy);
+  assert.equal(migrateLegacyState('second-user', store), false);
+});
+
+test('stores each account state under a separate local key', () => {
+  const store = memoryStorage();
+  const first = { ...structuredClone(EMPTY_STATE), goal: { targetGpa: 3.2, totalCredits: 120 } };
+  const second = { ...structuredClone(EMPTY_STATE), goal: { targetGpa: 2.8, totalCredits: 90 } };
+  saveState(first, store, storageKeyForUser('user-a'));
+  saveState(second, store, storageKeyForUser('user-b'));
+  assert.deepEqual(loadState(store, storageKeyForUser('user-a')), first);
+  assert.deepEqual(loadState(store, storageKeyForUser('user-b')), second);
 });

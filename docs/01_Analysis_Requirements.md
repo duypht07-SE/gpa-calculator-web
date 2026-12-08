@@ -1,12 +1,12 @@
 # 01. Analysis & Requirements Specification (SRS)
 
 - **Du an:** GPA Calculator Web
-- **Phien ban tai lieu:** 1.2
-- **Trang thai:** Chốt phạm vi MVP (v0.3.0)
-- **Cong nghe:** HTML5, CSS3, JavaScript (Vanilla JS), GitHub Pages
+- **Phien ban tai lieu:** 1.3
+- **Trang thai:** Mở rộng phạm vi v0.5.0 (tài khoản cục bộ)
+- **Cong nghe:** HTML5, CSS3, JavaScript (Vanilla JS), Web Crypto API, GitHub Pages
 
 ## 1. Gioi thieu du an (Purpose & Scope)
-Ung dung web ho tro sinh vien tinh GPA he 4, tinh diem thanh phan mon hoc, mo phong diem va tinh diem muc tieu ra truong. He thong chay hoan toan tren trinh duyet (client-side), khong ton chi phi may chu, dong thoi minh bach tai lieu phan tich, thiet ke, kiem thu va lich su phien ban tren GitHub.
+Ứng dụng web hỗ trợ sinh viên tính GPA hệ 4, tính điểm thành phần, mô phỏng và đặt mục tiêu tốt nghiệp. Ứng dụng chạy trên trình duyệt, không tốn chi phí máy chủ, có hồ sơ cục bộ và lưu tách dữ liệu theo hồ sơ trên thiết bị hiện tại.
 
 ## 2. Muc tieu san pham (Product Objectives)
 - Cung cap cong cu tinh GPA va lap ke hoach hoc tap mien phi, de dung tren ca may tinh va dien thoai.
@@ -15,11 +15,13 @@ Ung dung web ho tro sinh vien tinh GPA he 4, tinh diem thanh phan mon hoc, mo ph
 
 ## 3. Stakeholders & User Characteristics
 - **Sinh vien:** Nhap diem, theo doi GPA tung ky/tich luy, tinh diem mon, mo phong va lap muc tieu tot nghiep.
-- **Nguoi dung thu (Guest):** Trai nghiem nhanh cac chuc nang ma khong can dang ky tai khoan truoc.
+- **Người dùng:** Tạo tài khoản cục bộ, đăng nhập và khôi phục mật khẩu trên cùng trình duyệt.
 - **Nha tuyen dung / Tech Lead:** Danh gia tu duy phan tich yeu cau, quy tac nghiep vu, kien truc tach file va lich su commit/tag tren GitHub.
 
-## 4. Functional Requirements (FR-01 den FR-07)
-- **FR-01 (Sử dụng không tài khoản):** Người dùng mở ứng dụng và nhập dữ liệu ngay, không đăng ký/đăng nhập. Dữ liệu riêng của hồ sơ lưu cục bộ trong trình duyệt hiện tại; ứng dụng phải nêu rõ giới hạn này.
+## 4. Functional Requirements (FR-01 den FR-09)
+- **FR-01 (Tài khoản cục bộ):** Đăng ký bằng tên, email, mật khẩu và xác nhận mật khẩu; kiểm tra email, mật khẩu tối thiểu 10 ký tự và khớp xác nhận. Đăng nhập bằng email/mật khẩu; hỗ trợ hiện/ẩn mật khẩu và đăng xuất. Tài khoản chỉ tồn tại trên trình duyệt hiện tại; email không được xác minh qua thư.
+- **FR-08 (Quên mật khẩu):** Đặt mật khẩu mới bằng email tài khoản và mã dự phòng được tạo khi đăng ký. Mã dự phòng chỉ hiện/tải về sau khi tạo tài khoản; ứng dụng không thể gửi email khôi phục.
+- **FR-09 (Cách ly hồ sơ):** Lưu dữ liệu GPA theo ID hồ sơ; hồ sơ khác không hiển thị dữ liệu của nhau. Dữ liệu bản cũ chưa gắn tài khoản được chuyển vào hồ sơ local đầu tiên.
 - **FR-02 (Quản lý môn học):** Thêm, sửa (tên, học kỳ, tín chỉ, điểm), xóa, chọn/bỏ chọn tính GPA từng môn và xem theo học kỳ. Cùng một môn được nhập nhiều lần để ghi nhận học lại.
 - **FR-03 (Tổng quan & GPA tích lũy):** Phân biệt tín chỉ tính GPA và tín chỉ đạt; tính GPA theo kỳ và tích lũy; điểm F vẫn tính GPA, không tính tín chỉ đạt. MVP không tự áp dụng quy tắc thay thế điểm học lại vì mỗi trường khác nhau.
 - **FR-04 (Tinh diem mon hoc):** Them, sua, xoa dau diem va trong so (%%); kiem tra tong trong so khong vuot qua 100%%; cau hinh quy tac lam tron; hien thi diem tong ket truoc va sau quy doi theo thang diem da cau hinh; ho tro khi chua du diem thanh phan va uoc luong diem can dat cho phan con lai.
@@ -31,7 +33,7 @@ Ung dung web ho tro sinh vien tinh GPA he 4, tinh diem thanh phan mon hoc, mo ph
 - **NFR-01 (Chi phi & Trien khai):** Trien khai mien phi tren GitHub Pages, khong can backend hoac database tra phi.
 - **NFR-02 (Giao dien & Responsive):** Ho tro Light/Dark mode, hien thi tot tren desktop va mobile.
 - **NFR-03 (Hieu nang):** Tinh toan va cap nhat giao dien tuc thi, thao tac muot tren trinh duyet.
-- **NFR-04 (Bảo mật & Quyền riêng tư):** Không yêu cầu mật khẩu. Dữ liệu lưu cục bộ, không gửi lên máy chủ. Nêu rõ ai có quyền dùng cùng trình duyệt có thể xem dữ liệu; không tuyên bố localStorage là vùng lưu trữ bảo mật.
+- **NFR-04 (Bảo mật & Quyền riêng tư):** Không lưu mật khẩu rõ; derive password hash bằng PBKDF2-HMAC-SHA-256 với salt ngẫu nhiên riêng. Dữ liệu chỉ lưu localStorage, không gửi lên máy chủ và không được mã hóa khi lưu. Giao diện nêu rõ local login chỉ khóa giao diện, không thay thế xác thực server hoặc mã hóa dữ liệu.
 - **NFR-05 (Do tin cay & Toan ven du lieu):** Validate du lieu nhap va file backup; du lieu loi khong duoc ghi de du lieu hien tai; ket qua GPA nhat quan giua cac man hinh.
 - **NFR-06 (Kha nang bao tri & Mo rong):** Tach biet UI, logic tinh GPA, luu tru va cau hinh thang diem/quy che; de them quy che truong moi; co huong dan cai dat/chay/trien khai va quy uoc Git.
 - **NFR-07 (Tuong thich & Kha nang su dung):** Chay on dinh tren cac trinh duyet pho bien, thao tac ro rang, thong bao loi de hieu.
@@ -48,7 +50,9 @@ Ung dung web ho tro sinh vien tinh GPA he 4, tinh diem thanh phan mon hoc, mo ph
 
 ## 7. Assumptions & Constraints
 - Ứng dụng chay client-side; dữ liệu nằm trên trình duyệt hiện tại và cần sao lưu khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.
-- Không có xác thực người dùng hoặc đồng bộ thiết bị trong MVP vì không có backend.
+- Tài khoản không thể đăng nhập trên thiết bị khác hoặc xác minh email vì không có backend.
+- Khôi phục mật khẩu cần mã dự phòng; mất mã và quên mật khẩu thì không thể khôi phục.
+- Người có quyền truy cập hồ sơ trình duyệt có thể đọc/sửa localStorage và bỏ qua giao diện đăng nhập.
 - Quy che tung truong/khoa co the khac nhau; nguoi dung can doi chieu so tay sinh vien.
 
 ## 8. Acceptance Criteria (Tieu chi nghiem thu)

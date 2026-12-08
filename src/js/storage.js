@@ -1,5 +1,6 @@
 export const STORAGE_KEY = 'gpa-calculator.state.v1';
 export const EMPTY_STATE = Object.freeze({ version: 1, courses: [], settings: { theme: 'light', scale: null }, goal: { targetGpa: null, totalCredits: null } });
+export function storageKeyForUser(userId) { return `${STORAGE_KEY}.${encodeURIComponent(userId)}`; }
 
 export function validateState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1 ||
@@ -27,9 +28,9 @@ export function validateState(value) {
   return { version: 1, courses, settings: { theme: value.settings.theme, scale }, goal: { targetGpa, totalCredits } };
 }
 
-export function loadState(storage = globalThis.localStorage) {
+export function loadState(storage = globalThis.localStorage, key = STORAGE_KEY) {
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(key);
     if (!raw) return structuredClone(EMPTY_STATE);
     return validateState(JSON.parse(raw)) ?? structuredClone(EMPTY_STATE);
   } catch {
@@ -37,10 +38,26 @@ export function loadState(storage = globalThis.localStorage) {
   }
 }
 
-export function saveState(state, storage = globalThis.localStorage) {
+export function saveState(state, storage = globalThis.localStorage, key = STORAGE_KEY) {
   const clean = validateState(state);
   if (!clean) throw new TypeError('Dữ liệu không hợp lệ, chưa lưu thay đổi.');
-  storage.setItem(STORAGE_KEY, JSON.stringify(clean));
+  storage.setItem(key, JSON.stringify(clean));
+}
+
+export function migrateLegacyState(userId, storage = globalThis.localStorage) {
+  const targetKey = storageKeyForUser(userId);
+  try {
+    if (storage.getItem(targetKey) !== null) return false;
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const state = validateState(JSON.parse(raw));
+    if (!state) return false;
+    storage.setItem(targetKey, JSON.stringify(state));
+    storage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function csvForCourses(courses) {

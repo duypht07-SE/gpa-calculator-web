@@ -1,8 +1,10 @@
 import { DEFAULT_SCALE, coursePoints, requiredFutureGpa, summarize, summarizeBySemester, weightedComponentGrade } from './calculator.js';
-import { EMPTY_STATE, csvForCourses, loadState, saveState, validateState } from './storage.js';
+import { EMPTY_STATE, csvForCourses, loadState, migrateLegacyState, saveState, validateState } from './storage.js';
+import { AuthError, authenticate, currentSession, dataKeyForUser, endSession, recoverAccount, recoveryCodeText, registerAccount, startSession } from './auth.js';
 
 const $ = (selector) => document.querySelector(selector);
-let state = loadState();
+let currentUser = currentSession();
+let state = currentUser ? loadState(localStorage, dataKeyForUser(currentUser)) : structuredClone(EMPTY_STATE);
 let toastTimer;
 
 function announce(message) {
@@ -13,9 +15,113 @@ function announce(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
+let pendingUser = null;
+function showAuthPanel(panel) {
+  $('#auth-message').textContent = '';
+  clearPasswords();
+  $('#login-form').hidden = panel !== 'login';
+  $('#register-form').hidden = panel !== 'register';
+  $('#reset-form').hidden = panel !== 'reset';
+  $('#recovery-panel').hidden = true;
+  document.querySelectorAll('[data-auth-panel="login"], [data-auth-panel="register"]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.authPanel === panel));
+  });
+}
+
+function clearPasswords() {
+  document.querySelectorAll('.password-field input').forEach((input) => { input.value = ''; input.type = 'password'; });
+  document.querySelectorAll('.password-toggle').forEach((button) => { button.textContent = 'Hiện'; });
+}
+
+function showRecoveryCode(user, code, migrateLegacy = false) {
+  pendingUser = user;
+  if (migrateLegacy) migrateLegacyState(user.id);
+  $('#recovery-title').textContent = 'Lưu mã dự phòng';
+  $('#recovery-code').textContent = code;
+  $('#recovery-saved').checked = false;
+  $('#continue-after-recovery').disabled = true;
+  $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true; $('#recovery-panel').hidden = false;
+  document.querySelectorAll('.auth-switch').forEach((element) => { element.hidden = true; });
+  clearPasswords();
+  $('#auth-message').textContent = '';
+}
+
+function activateUser(user) {
+  currentUser = user;
+  state = loadState(localStorage, dataKeyForUser(user));
+  $('#account-label').textContent = user.name;
+  clearPasswords();
+  $('#recovery-code').textContent = '';
+  $('#auth-view').hidden = true;
+  $('#app-view').hidden = false;
+  document.querySelector('.auth-switch').hidden = false;
+  render();
+  showTab(location.hash.slice(1));
+}
+
+function authError(error) {
+  $('#auth-message').textContent = error instanceof AuthError ? error.message : 'Không thể hoàn tất thao tác. Hãy thử lại trong môi trường HTTPS hoặc localhost.';
+}
+
+document.querySelectorAll('[data-auth-panel]').forEach((button) => button.addEventListener('click', () => showAuthPanel(button.dataset.authPanel)));
+document.querySelectorAll('.password-toggle').forEach((button) => button.addEventListener('click', () => {
+  const input = document.getElementById(button.dataset.passwordTarget);
+  input.type = input.type === 'password' ? 'text' : 'password';
+  button.textContent = input.type === 'password' ? 'Hiện' : 'Ẩn';
+}));
+
+$('#login-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  try {
+    const user = await authenticate({ email: $('#login-email').value, password: $('#login-password').value });
+    startSession(user); activateUser(user);
+  } catch (error) { authError(error); }
+  finally { if (submit) submit.disabled = false; }
+});
+
+$('#register-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  try {
+    const result = await registerAccount({ name: $('#register-name').value, email: $('#register-email').value,
+      password: $('#register-password').value, confirmPassword: $('#register-confirm').value });
+    showRecoveryCode(result.user, result.recoveryCode, true);
+  } catch (error) { authError(error); }
+  finally { if (submit) submit.disabled = false; }
+});
+
+$('#reset-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); $('#auth-message').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
+  try {
+    await recoverAccount({ email: $('#reset-email').value, recoveryCode: $('#reset-code').value,
+      password: $('#reset-password').value, confirmPassword: $('#reset-confirm').value });
+    $('#reset-form').reset(); showAuthPanel('login');
+    $('#auth-message').textContent = 'Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới; mã dự phòng cũ vẫn dùng được.';
+  } catch (error) { authError(error); }
+  finally { if (submit) submit.disabled = false; }
+});
+
+$('#recovery-saved').addEventListener('change', (event) => { $('#continue-after-recovery').disabled = !event.target.checked; });
+$('#copy-recovery').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#recovery-code').textContent); $('#auth-message').textContent = 'Đã sao chép mã dự phòng.'; }
+  catch { $('#auth-message').textContent = 'Không sao chép tự động được; hãy tải file hoặc chép mã thủ công.'; }
+});
+$('#download-recovery').addEventListener('click', () => download('gpa-ma-du-phong.txt', recoveryCodeText($('#recovery-code').textContent), 'text/plain;charset=utf-8'));
+$('#continue-after-recovery').addEventListener('click', () => {
+  if (!pendingUser || !$('#recovery-saved').checked) return;
+  try { startSession(pendingUser); activateUser(pendingUser); pendingUser = null; }
+  catch { $('#auth-message').textContent = 'Trình duyệt đang chặn phiên đăng nhập. Hãy cho phép session storage rồi thử lại.'; }
+});
+
+$('#logout').addEventListener('click', () => {
+  endSession(); currentUser = null; state = structuredClone(EMPTY_STATE);
+  $('#app-view').hidden = true; $('#auth-view').hidden = false; $('#login-form').reset();
+  document.querySelector('.auth-switch').hidden = false; showAuthPanel('login');
+});
+
 function persist() {
   try {
-    saveState(state);
+    if (!currentUser) throw new Error('not_authenticated');
+    saveState(state, localStorage, dataKeyForUser(currentUser));
     $('#save-status').textContent = 'Đã lưu trên thiết bị này';
   } catch {
     $('#save-status').textContent = 'Không thể lưu dữ liệu';
@@ -225,5 +331,10 @@ document.querySelectorAll('.tabs [data-t]').forEach((button) => button.addEventL
 }));
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
-render();
-showTab(location.hash.slice(1));
+if (currentUser) {
+  activateUser(currentUser);
+} else {
+  $('#auth-view').hidden = false;
+  $('#app-view').hidden = true;
+  showAuthPanel('login');
+}

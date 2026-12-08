@@ -1,6 +1,6 @@
 # GPA của tôi
 
-Ứng dụng web miễn phí giúp sinh viên theo dõi GPA, điểm học phần và mục tiêu tốt nghiệp. Chạy trực tiếp trên trình duyệt bằng HTML, CSS và JavaScript thuần; không cần tài khoản, máy chủ hay cơ sở dữ liệu có phí. Dữ liệu lưu trên thiết bị hiện tại.
+Ứng dụng web miễn phí giúp sinh viên theo dõi GPA, điểm học phần và mục tiêu tốt nghiệp. Chạy trực tiếp trên trình duyệt bằng HTML, CSS và JavaScript thuần; không cần máy chủ hay cơ sở dữ liệu có phí. Có thể tạo tài khoản cục bộ để tách dữ liệu hồ sơ trên trình duyệt hiện tại.
 
 ## Bắt đầu
 
@@ -20,19 +20,20 @@ Mở `index.html` bằng trình duyệt hoặc chạy máy chủ tĩnh trong th�
 - Tính điểm học phần từ điểm thành phần và trọng số.
 - Ước lượng GPA mục tiêu tốt nghiệp và mô phỏng kết quả cho các môn còn lại.
 - Tùy chỉnh thang quy đổi, giao diện sáng/tối, tự lưu, sao lưu/khôi phục JSON và xuất CSV.
+- Đăng ký, đăng nhập, xác nhận mật khẩu, hiện/ẩn mật khẩu và khôi phục bằng mã dự phòng.
 
-Kết quả mang tính tham khảo. Quy chế tính điểm khác nhau giữa các trường; hãy đối chiếu sổ tay sinh viên. Sao lưu dữ liệu trước khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.
+Tài khoản cục bộ không xác minh email và không đồng bộ giữa thiết bị. Mật khẩu được băm qua Web Crypto API; dữ liệu GPA không được mã hóa trong localStorage. Mã dự phòng cần được lưu riêng để khôi phục mật khẩu. Kết quả GPA chỉ mang tính tham khảo; hãy đối chiếu sổ tay sinh viên.
 
 ## Công nghệ và cấu trúc
 
 Không có bước build hay dependency bên thứ ba. Triển khai miễn phí bằng GitHub Pages.
 
 - `index.html`: cấu trúc giao diện
-- `src/js/`: logic GPA, lưu trữ và giao diện
+- `src/js/`: logic GPA, xác thực cục bộ, lưu trữ và giao diện
 - `src/css/`: kiểu giao diện responsive
 - `tests/`: kiểm thử logic bằng Node.js tích hợp sẵn
 - `docs/`: đặc tả, thiết kế và kiểm thử
 
 ## Phát triển và phát hành
 
-Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Lịch sử hiện có dừng tại `v0.2.0`; bản triển khai này là bước tiếp theo.
+Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.5.0`.
