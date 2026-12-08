@@ -1,15 +1,38 @@
-# GPA Calculator Web
+# GPA của tôi
 
-Ung dung web tinh GPA, diem thanh phan mon hoc, mo phong diem va muc tieu ra truong xay dung bang **HTML, CSS, JavaScript thuan**, trien khai mien phi tren **GitHub Pages**.
+Ứng dụng web miễn phí giúp sinh viên theo dõi GPA, điểm học phần và mục tiêu tốt nghiệp. Chạy trực tiếp trên trình duyệt bằng HTML, CSS và JavaScript thuần; không cần tài khoản, máy chủ hay cơ sở dữ liệu có phí. Dữ liệu lưu trên thiết bị hiện tại.
 
-## Quy trinh phat trien theo Cong nghe phan mem
-1. **Analysis & Requirements Specification** (docs/01_Analysis_Requirements.md)
-2. **Design** (docs/02-DESIGN.md)
-3. **Programming** (src/)
-4. **Testing** (docs/03-TEST-PLAN.md, tests/)
+## Bắt đầu
 
-## Cau truc thu muc
-- `docs/` : Tai lieu dac ta yeu cau, thiet ke va ke hoach kiem thu
-- `src/` : Ma nguon tach module (CSS, JS)
-- `tests/` : Kiem thu logic tinh toan
-- `index.html` : Diem vao chinh cua ung dung
+Mở `index.html` bằng trình duyệt hoặc chạy máy chủ tĩnh trong thư mục dự án (ví dụ `python -m http.server 8000`) rồi vào `http://localhost:8000`. Ứng dụng dùng JavaScript modules nên nên dùng máy chủ tĩnh thay vì mở `file://`.
+
+## Tài liệu dự án
+
+1. [Phân tích yêu cầu](docs/01_Analysis_Requirements.md)
+2. [Thiết kế hệ thống](docs/02-DESIGN.md)
+3. [Kế hoạch và kết quả kiểm thử](docs/03-TEST-PLAN.md)
+4. [Lịch sử thay đổi](CHANGELOG.md)
+
+## Tính năng
+
+- Quản lý môn học theo học kỳ, tín chỉ, điểm chữ và điểm hệ 4; hỗ trợ loại môn khỏi GPA.
+- Tính GPA tích lũy, GPA theo kỳ, tín chỉ đã đăng ký và đã đạt.
+- Tính điểm học phần từ điểm thành phần và trọng số.
+- Ước lượng GPA mục tiêu tốt nghiệp và mô phỏng kết quả cho các môn còn lại.
+- Tùy chỉnh thang quy đổi, giao diện sáng/tối, tự lưu, sao lưu/khôi phục JSON và xuất CSV.
+
+Kết quả mang tính tham khảo. Quy chế tính điểm khác nhau giữa các trường; hãy đối chiếu sổ tay sinh viên. Sao lưu dữ liệu trước khi đổi thiết bị hoặc xóa dữ liệu trình duyệt.
+
+## Công nghệ và cấu trúc
+
+Không có bước build hay dependency bên thứ ba. Triển khai miễn phí bằng GitHub Pages.
+
+- `index.html`: cấu trúc giao diện
+- `src/js/`: logic GPA, lưu trữ và giao diện
+- `src/css/`: kiểu giao diện responsive
+- `tests/`: kiểm thử logic bằng Node.js tích hợp sẵn
+- `docs/`: đặc tả, thiết kế và kiểm thử
+
+## Phát triển và phát hành
+
+Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Lịch sử hiện có dừng tại `v0.2.0`; bản triển khai này là bước tiếp theo.

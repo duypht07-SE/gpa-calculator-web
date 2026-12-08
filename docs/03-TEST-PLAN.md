@@ -1,0 +1,32 @@
+# 03. Test Plan & Results
+
+## Test strategy
+
+Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual acceptance checks cover DOM flows and browser persistence. Import validation is checked at the storage boundary. This static app has no network/API integration to test.
+
+## Cases
+
+| ID | Type | Scenario | Expected |
+|---|---|---|---|
+| UT-01 | Unit/boundary | Grade 10 exactly at and just below thresholds; invalid <0 or >10 | Correct conversion; out-of-range is rejected |
+| UT-02 | Unit | Weighted GPA with A and F, ungraded and excluded courses | GPA 2.00; registered 8 TC, graded 6 TC, earned 3 TC |
+| UT-03 | Unit/empty | No graded courses | GPA is null, no division by zero |
+| UT-04 | Unit | GPA grouped by semester | Each semester has credit-weighted GPA |
+| UT-05 | Unit/boundary | Target GPA possible, already achieved, unreachable, credits complete, invalid total | Correct status and required GPA |
+| UT-06 | Unit | Component weights equal 100, differ from 100, invalid score | Weighted score or clear failure status |
+| AT-01 | Acceptance | Add, edit and delete course | Table and overview update; deleting requests confirmation |
+| AT-02 | Acceptance | Add an ungraded course and toggle GPA inclusion | Registration credits update; GPA only uses eligible graded courses |
+| AT-03 | Acceptance | Enter component weights and scores | Result appears only when all inputs are valid and weights total 100% |
+| AT-04 | Acceptance | Run simulation | Projection appears and course list remains unchanged |
+| AT-05 | Acceptance | Download and restore JSON; try malformed JSON | Valid state restores after confirmation; malformed state leaves current data intact |
+| AT-06 | Acceptance | Export CSV and use app on narrow viewport | CSV opens with Vietnamese headers; mobile page remains usable |
+
+## Automated results
+
+Run `npm test` (or `node --test`). Latest result: **10 tests passed, 0 failed**. `node --check` passed for all three JavaScript modules and `git diff --check` found no whitespace errors. Automated tests exercise conversion thresholds, weighted GPA and F, empty state, semester summary, goal feasibility, component weighting, state validation, persistence, and CSV escaping.
+
+Browser acceptance cases AT-01–AT-06 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
+
+## Acceptance note
+
+Thang điểm và quy tắc đạt môn có thể khác theo trường. MVP dùng mặc định A≥8.5, B+≥8.0, B≥7.0, C+≥6.5, C≥5.5, D+≥5.0, D≥4.0; người dùng cần đối chiếu quy chế học vụ.
