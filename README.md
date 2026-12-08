@@ -36,4 +36,4 @@ Không có bước build hay dependency bên thứ ba. Triển khai miễn phí 
 
 ## Phát triển và phát hành
 
-Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.6.0`.
+Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.6.1`.

@@ -90,7 +90,7 @@ table { width: 100%; border-collapse: collapse; }
 th { font-size: 12px; font-weight: 500; color: var(--mute); text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 13px; }
 td:first-child { font-weight: 600; }
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
 input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 4px; }

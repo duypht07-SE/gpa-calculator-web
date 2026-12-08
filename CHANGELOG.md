@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.1 — 2026-12-08
+
+- Áp dụng cùng kiểu chữ, chiều cao, viền, bo góc và nền cho ô nhập số điện thoại như các trường biểu mẫu khác.
+
 ## v0.6.0 — 2026-12-08
 
 - Thêm số điện thoại duy nhất vào hồ sơ đăng ký; báo lỗi riêng khi email hoặc số điện thoại đã được dùng.
