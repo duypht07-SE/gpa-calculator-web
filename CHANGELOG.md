@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 — 2026-12-09
+
+- Thêm tìm kiếm tức thời trong bảng điểm theo tên môn, học kỳ, tín chỉ, điểm hệ 10, điểm hệ 4 và điểm chữ; không phân biệt dấu tiếng Việt.
+- Hiển thị số môn phù hợp, nút xóa nhanh và thông báo khi không có kết quả khớp.
+
 ## v0.7.4 — 2026-12-09
 
 - Sửa ô tên đầu điểm dùng đầy đủ style input chung; thêm `type="text"` cho cả các dòng mặc định và dòng thêm mới.

@@ -65,10 +65,22 @@ function gradeLabel(course) {
   return [...(state.settings.scale || DEFAULT_SCALE)].sort((a, b) => b.points - a.points).find((entry) => points >= entry.points)?.letter || 'F';
 }
 
+function normalizeCourseSearch(value) {
+  return String(value || '').trim().toLocaleLowerCase('vi').replaceAll('đ', 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll(',', '.').replace(/\s+/g, ' ');
+}
+
 function renderCourses() {
   const body = $('#course-list');
   body.replaceChildren();
-  const sorted = [...state.courses].sort((a, b) => a.semester.localeCompare(b.semester, 'vi') || a.name.localeCompare(b.name, 'vi'));
+  const query = normalizeCourseSearch($('#course-search').value);
+  const sorted = [...state.courses]
+    .sort((a, b) => a.semester.localeCompare(b.semester, 'vi') || a.name.localeCompare(b.name, 'vi'))
+    .filter((course) => {
+      if (!query) return true;
+      const searchable = [course.name, course.semester, course.credits, course.grade10, course.grade4,
+        course.grade4 === null ? '' : course.grade4.toFixed(2), gradeLabel(course)].join(' ');
+      return normalizeCourseSearch(searchable).includes(query);
+    });
   for (const course of sorted) {
     const row = document.createElement('tr');
     const name = document.createElement('td');
@@ -87,8 +99,22 @@ function renderCourses() {
     }
     actions.append(buttons); row.append(name, semester, credits, grade, actions); body.append(row);
   }
-  $('#empty-courses').hidden = sorted.length > 0;
+  const noCourses = state.courses.length === 0;
+  const noMatches = !noCourses && sorted.length === 0;
+  $('#empty-courses').hidden = !noCourses && !noMatches;
+  $('#empty-courses strong').textContent = noMatches ? 'Không tìm thấy môn học' : 'Chưa có môn học nào';
+  $('#empty-courses p').textContent = noMatches ? 'Thử từ khóa khác về tên môn, học kỳ hoặc điểm.' : 'Thêm môn đầu tiên để bắt đầu theo dõi GPA.';
+  $('#empty-add').hidden = noMatches;
+  $('#course-search-count').textContent = query ? `${sorted.length}/${state.courses.length} môn` : `${state.courses.length} môn`;
+  $('#clear-course-search').hidden = !query;
 }
+
+$('#course-search').addEventListener('input', renderCourses);
+$('#clear-course-search').addEventListener('click', () => {
+  $('#course-search').value = '';
+  renderCourses();
+  $('#course-search').focus();
+});
 
 function renderSemesters() {
   const host = $('#semester-list'); host.replaceChildren();
