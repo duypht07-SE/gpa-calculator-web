@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.4 — 2026-12-09
+
+- Sửa ô tên đầu điểm dùng đầy đủ style input chung; thêm `type="text"` cho cả các dòng mặc định và dòng thêm mới.
+
 ## v0.7.3 — 2026-12-09
 
 - Đồng bộ nền các ô nhập trong tab Điểm môn với các biểu mẫu còn lại; đặt thẻ đầu điểm trên nền thẻ chung để tăng độ tương phản.

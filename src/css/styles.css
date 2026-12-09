@@ -82,7 +82,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .component-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .component-index { display: grid; place-items: center; flex: 0 0 31px; width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--mute); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .component-row input { background: var(--bg); }
-.component-name input { font-weight: 600; }
+.component-name input { flex: 1; min-width: 0; font-weight: 400; }
 .component-field { min-width: 0; margin: 0; color: var(--mute); font-size: 10px; font-weight: 600; letter-spacing: .025em; }
 .component-field > span:first-child { display: block; margin-bottom: 5px; }
 .component-input-unit { position: relative; display: block; }

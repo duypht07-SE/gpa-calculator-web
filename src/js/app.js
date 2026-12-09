@@ -240,7 +240,7 @@ $('#add-component').addEventListener('click', () => {
   const row = document.createElement('div'); row.className = 'component-row';
   const nameWrap = document.createElement('div'); nameWrap.className = 'component-name';
   const index = document.createElement('span'); index.className = 'component-index';
-  const name = document.createElement('input'); name.dataset.componentName = ''; name.setAttribute('aria-label', 'Tên thành phần'); name.placeholder = 'Tên đầu điểm'; name.maxLength = 50;
+  const name = document.createElement('input'); name.type = 'text'; name.dataset.componentName = ''; name.setAttribute('aria-label', 'Tên thành phần'); name.placeholder = 'Tên đầu điểm'; name.maxLength = 50;
   nameWrap.append(index, name);
   const createNumberField = (labelText, dataKey, suffix, max, step) => {
     const label = document.createElement('label'); label.className = 'component-field';
