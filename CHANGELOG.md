@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.2 — 2026-12-09
+
+- Thiết kế lại tab Điểm môn với thẻ đầu điểm, nhãn trường nhập, đơn vị %, điểm /10 và bố cục riêng cho điện thoại.
+- Thêm thanh theo dõi tổng trọng số và trạng thái kết quả; tự cập nhật khi sửa, thêm hoặc xóa đầu điểm.
+
 ## v0.7.0 — 2026-12-09
 
 - Chuyển sang chế độ GPA cá nhân: mở web là sử dụng, bỏ toàn bộ giao diện và xử lý đăng ký, đăng nhập, quên mật khẩu, đăng xuất.

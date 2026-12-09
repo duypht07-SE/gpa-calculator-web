@@ -47,9 +47,24 @@
     </section>
 
     <section data-tab="mon" hidden>
-      <h2>Tính điểm môn học</h2><p class="hint">Nhập điểm thành phần và trọng số theo đề cương. Tổng trọng số cần bằng 100% để tính điểm tổng kết.</p>
-      <div id="component-rows"><div class="component-row"><input aria-label="Tên thành phần" value="Quá trình" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="40"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div><div class="component-row"><input aria-label="Tên thành phần" value="Cuối kỳ" maxlength="50"><input aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="60"><input aria-label="Điểm thành phần" type="number" min="0" max="10" step="0.1" placeholder="Điểm /10"><button type="button" class="remove-component" aria-label="Xóa thành phần">×</button></div></div>
-      <form id="component-form"><div class="row"><button class="text-button" id="add-component" type="button">＋ Thêm đầu điểm</button><button class="pri" type="submit">Tính điểm</button></div></form><div id="component-result" class="verdict" aria-live="polite">Tổng trọng số nên bằng 100%.</div>
+      <p class="eyebrow">TÍNH ĐIỂM HỌC PHẦN</p><h2>Tính điểm môn học</h2><p class="hint">Thêm các đầu điểm theo đề cương, nhập trọng số và điểm đã đạt. Tổng trọng số phải đủ 100%.</p>
+      <div id="component-rows" class="component-list">
+        <div class="component-row">
+          <div class="component-name"><span class="component-index">01</span><input data-component-name aria-label="Tên thành phần" value="Quá trình" maxlength="50" placeholder="Tên đầu điểm"></div>
+          <label class="component-field"><span>Trọng số</span><span class="component-input-unit"><input data-component-weight aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="40"><i>%</i></span></label>
+          <label class="component-field"><span>Điểm thành phần</span><span class="component-input-unit"><input data-component-grade aria-label="Điểm thành phần trên 10" type="number" min="0" max="10" step="0.1" placeholder="—"><i>/10</i></span></label>
+          <button type="button" class="remove-component" aria-label="Xóa đầu điểm Quá trình" title="Xóa đầu điểm">×</button>
+        </div>
+        <div class="component-row">
+          <div class="component-name"><span class="component-index">02</span><input data-component-name aria-label="Tên thành phần" value="Cuối kỳ" maxlength="50" placeholder="Tên đầu điểm"></div>
+          <label class="component-field"><span>Trọng số</span><span class="component-input-unit"><input data-component-weight aria-label="Trọng số phần trăm" type="number" min="0" max="100" value="60"><i>%</i></span></label>
+          <label class="component-field"><span>Điểm thành phần</span><span class="component-input-unit"><input data-component-grade aria-label="Điểm thành phần trên 10" type="number" min="0" max="10" step="0.1" placeholder="—"><i>/10</i></span></label>
+          <button type="button" class="remove-component" aria-label="Xóa đầu điểm Cuối kỳ" title="Xóa đầu điểm">×</button>
+        </div>
+      </div>
+      <div class="component-weight-summary" aria-live="polite"><span>Tổng trọng số</span><span class="component-weight-meter"><i id="component-weight-meter-fill"></i></span><strong id="component-weight-total">100%</strong></div>
+      <form id="component-form"><div class="component-actions"><button type="button" class="add-component" id="add-component">＋ Thêm đầu điểm</button><button class="pri" type="submit">Tính điểm cuối kỳ</button></div></form>
+      <div id="component-result" class="verdict component-result" aria-live="polite">Nhập điểm các thành phần rồi tính điểm tổng kết.</div>
     </section>
 
     <section data-tab="mp" hidden>

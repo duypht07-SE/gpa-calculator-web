@@ -193,21 +193,81 @@ $('#goal-form').addEventListener('submit', (event) => {
 
 $('#component-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  const components = [...document.querySelectorAll('.component-row')].map((row) => ({ weight: Number(row.children[1].value), grade: Number(row.children[2].value) }));
-  if (components.some((x) => rowMissing(x, document.querySelectorAll('.component-row')))) { $('#component-result').textContent = 'Nhập điểm cho từng đầu điểm trước khi tính.'; return; }
+  const rows = [...document.querySelectorAll('.component-row')];
+  if (rows.some((row) => row.querySelector('[data-component-weight]').value === '' || row.querySelector('[data-component-grade]').value === '')) {
+    $('#component-result').dataset.state = 'error';
+    $('#component-result').textContent = 'Hãy nhập trọng số và điểm cho từng đầu điểm.'; return;
+  }
+  const components = rows.map((row) => ({ weight: Number(row.querySelector('[data-component-weight]').value), grade: Number(row.querySelector('[data-component-grade]').value) }));
   const result = weightedComponentGrade(components);
-  $('#component-result').textContent = result.status === 'ok' ? `Điểm tổng kết dự kiến: ${result.grade.toFixed(2)} / 10` : `Tổng trọng số hiện là ${result.weight}%; cần đúng 100%.`;
+  if (result.status === 'ok') {
+    $('#component-result').dataset.state = 'success';
+    $('#component-result').textContent = `Điểm tổng kết dự kiến: ${result.grade.toFixed(2)} / 10`;
+  } else {
+    $('#component-result').dataset.state = 'error';
+    $('#component-result').textContent = `Tổng trọng số đang là ${result.weight}%. Hãy điều chỉnh để đủ 100%.`;
+  }
 });
-function rowMissing(_item, rows) { return [...rows].some((row) => row.children[1].value === '' || row.children[2].value === ''); }
+
+function updateComponentSummary() {
+  const rows = [...document.querySelectorAll('.component-row')];
+  const total = rows.reduce((sum, row) => sum + (Number(row.querySelector('[data-component-weight]').value) || 0), 0);
+  const summary = $('.component-weight-summary');
+  summary.classList.toggle('is-valid', total === 100);
+  summary.classList.toggle('is-invalid', total !== 100);
+  $('#component-weight-total').textContent = `${total}%`;
+  $('#component-weight-meter-fill').style.width = `${Math.max(0, Math.min(total, 100))}%`;
+  const onlyRow = rows.length <= 1;
+  rows.forEach((row) => { row.querySelector('.remove-component').disabled = onlyRow; });
+}
+
+function updateComponentIndexes() {
+  [...document.querySelectorAll('.component-row')].forEach((row, index) => {
+    row.querySelector('.component-index').textContent = String(index + 1).padStart(2, '0');
+    const name = row.querySelector('[data-component-name]').value.trim();
+    row.querySelector('.remove-component').setAttribute('aria-label', `Xóa đầu điểm ${name || index + 1}`);
+  });
+}
+
+$('#component-rows').addEventListener('input', (event) => {
+  if (event.target.matches('[data-component-weight]')) updateComponentSummary();
+  if (event.target.matches('[data-component-name]')) updateComponentIndexes();
+  $('#component-result').removeAttribute('data-state');
+  $('#component-result').textContent = 'Thông tin đã thay đổi. Tính lại để xem kết quả.';
+});
+
 $('#add-component').addEventListener('click', () => {
   const row = document.createElement('div'); row.className = 'component-row';
-  const name = document.createElement('input'); name.setAttribute('aria-label', 'Tên thành phần'); name.placeholder = 'Thành phần'; name.maxLength = 50;
-  const weight = document.createElement('input'); weight.type = 'number'; weight.min = '0'; weight.max = '100'; weight.placeholder = '%'; weight.setAttribute('aria-label', 'Trọng số phần trăm');
-  const grade = document.createElement('input'); grade.type = 'number'; grade.min = '0'; grade.max = '10'; grade.step = '0.1'; grade.placeholder = 'Điểm /10'; grade.setAttribute('aria-label', 'Điểm thành phần');
-  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-component'; remove.setAttribute('aria-label', 'Xóa thành phần'); remove.textContent = '×';
-  row.append(name, weight, grade, remove); $('#component-rows').append(row);
+  const nameWrap = document.createElement('div'); nameWrap.className = 'component-name';
+  const index = document.createElement('span'); index.className = 'component-index';
+  const name = document.createElement('input'); name.dataset.componentName = ''; name.setAttribute('aria-label', 'Tên thành phần'); name.placeholder = 'Tên đầu điểm'; name.maxLength = 50;
+  nameWrap.append(index, name);
+  const createNumberField = (labelText, dataKey, suffix, max, step) => {
+    const label = document.createElement('label'); label.className = 'component-field';
+    const title = document.createElement('span'); title.textContent = labelText;
+    const unit = document.createElement('span'); unit.className = 'component-input-unit';
+    const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = String(max); input.step = String(step); input.dataset[dataKey] = ''; input.setAttribute('aria-label', labelText);
+    const suffixText = document.createElement('i'); suffixText.textContent = suffix;
+    unit.append(input, suffixText); label.append(title, unit); return label;
+  };
+  const weight = createNumberField('Trọng số', 'componentWeight', '%', 100, 1);
+  const grade = createNumberField('Điểm thành phần', 'componentGrade', '/10', 10, 0.1);
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-component'; remove.setAttribute('aria-label', 'Xóa đầu điểm'); remove.title = 'Xóa đầu điểm'; remove.textContent = '×';
+  row.append(nameWrap, weight, grade, remove); $('#component-rows').append(row);
+  updateComponentIndexes(); updateComponentSummary();
+  $('#component-result').removeAttribute('data-state'); $('#component-result').textContent = 'Thông tin đã thay đổi. Tính lại để xem kết quả.';
+  name.focus();
 });
-$('#component-rows').addEventListener('click', (event) => { if (event.target.closest('.remove-component')) { const rows = document.querySelectorAll('.component-row'); if (rows.length > 1) event.target.closest('.component-row').remove(); } });
+$('#component-rows').addEventListener('click', (event) => {
+  if (event.target.closest('.remove-component')) {
+    const rows = document.querySelectorAll('.component-row');
+    if (rows.length > 1) {
+      event.target.closest('.component-row').remove(); updateComponentIndexes(); updateComponentSummary();
+      $('#component-result').removeAttribute('data-state'); $('#component-result').textContent = 'Thông tin đã thay đổi. Tính lại để xem kết quả.';
+    }
+  }
+});
+updateComponentIndexes(); updateComponentSummary();
 
 $('#simulation-form').addEventListener('submit', (event) => {
   event.preventDefault();
