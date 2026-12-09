@@ -58,11 +58,17 @@ section { background: var(--surface); border: 2px solid var(--edge); border-radi
 .semester-bar span { display: block; height: 100%; background: var(--accent); border-right: 1px solid var(--edge); }
 .semester-gpa { text-align: right; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .list-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0; }
-.course-search { display: flex; align-items: center; gap: 12px; margin: -3px 0 12px; }
+.course-search { margin: -3px 0 12px; }
+.course-search-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .course-search-control { flex: 1; min-width: 0; }
 .course-search-control input { appearance: none; }
 #clear-course-search { flex: 0 0 38px; width: 38px; height: 38px; padding: 0; color: var(--mute); font-size: 20px; line-height: 1; }
 #course-search-count { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
+.course-filter-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(170px, 1.4fr) minmax(110px, 1fr) auto; gap: 10px; align-items: end; margin-top: 11px; }
+.course-filter-field { min-width: 0; margin: 0; color: var(--mute); font-size: 11px; }
+.course-filter-field > span { display: block; margin-bottom: 4px; }
+.course-filter-field select { font-size: 13px; }
+#reset-course-filters { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { font-size: 12px; font-weight: 500; color: var(--mute); text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -145,6 +151,9 @@ footer { text-align: center; color: var(--mute); font-size: 12px; padding: 0 0 2
   .tabs { gap: 6px; }
   .tabs button { min-width: 76px; font-size: 11px; padding: 7px 6px; }
   .tabs button .e { font-size: 18px; }
+  .course-filter-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .course-filter-field select { font-size: 12px; }
+  #reset-course-filters { justify-self: end; }
   section { padding: 17px 15px; margin-bottom: 20px; border-radius: 15px; box-shadow: 4px 4px 0 var(--edge); }
   h2 { font-size: 20px; }
   .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }

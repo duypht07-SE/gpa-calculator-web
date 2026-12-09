@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0 — 2026-12-09
+
+- Thêm bộ lọc môn theo học kỳ, tình trạng tính GPA và tình trạng có điểm; các bộ lọc kết hợp với ô tìm kiếm, có số lượng kết quả và nút đặt lại.
+
 ## v0.8.1 — 2026-12-09
 
 - Đồng bộ ô tìm kiếm với kiểu ô nhập của các biểu mẫu; chuyển nút xóa ra cạnh trường để giữ khoảng đệm thống nhất.

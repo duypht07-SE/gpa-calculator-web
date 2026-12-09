@@ -27,12 +27,13 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 | AT-05 | Acceptance | Download and restore JSON; try malformed JSON | Valid state restores after confirmation; malformed state leaves current data intact |
 | AT-06 | Acceptance | Export CSV and use app on narrow viewport | CSV opens with Vietnamese headers; mobile page remains usable |
 | AT-11 | Acceptance | Search courses by name, semester, credits, numeric grade or letter grade; try a query with no match and clear it | Matching rows update as the query changes, accents do not affect name matching, no-match feedback appears, and clearing restores all courses |
+| AT-12 | Acceptance | Combine semester, GPA inclusion and grade-status filters; reset after narrowing results | Only courses matching every selected filter remain; “Đang tính GPA” shows included courses with a grade; reset restores the complete list |
 
 ## Automated results
 
 Run `npm test` (or `node --test`). Automated tests cover GPA calculations, local state validation and persistence, conversion thresholds, weighted GPA and F, semester summary, goal feasibility, component weighting, and CSV escaping.
 
-Browser acceptance cases AT-01–AT-11 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
+Browser acceptance cases AT-01–AT-12 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
 
 ## Acceptance note
 

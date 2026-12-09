@@ -69,17 +69,41 @@ function normalizeCourseSearch(value) {
   return String(value || '').trim().toLocaleLowerCase('vi').replaceAll('đ', 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll(',', '.').replace(/\s+/g, ' ');
 }
 
+function courseHasGrade(course) {
+  return course.grade10 !== null || course.grade4 !== null;
+}
+
+function renderSemesterFilter() {
+  const filter = $('#course-semester-filter');
+  const selected = filter.value;
+  const semesters = [...new Set(state.courses.map((course) => course.semester.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  filter.replaceChildren(new Option('Tất cả học kỳ', ''));
+  if (state.courses.some((course) => !course.semester.trim())) filter.add(new Option('Chưa phân kỳ', '__unassigned__'));
+  for (const semester of semesters) filter.add(new Option(semester, semester));
+  filter.value = semesters.includes(selected) || selected === '__unassigned__' ? selected : '';
+}
+
 function renderCourses() {
   const body = $('#course-list');
   body.replaceChildren();
+  renderSemesterFilter();
   const query = normalizeCourseSearch($('#course-search').value);
+  const semesterFilter = $('#course-semester-filter').value;
+  const gpaFilter = $('#course-gpa-filter').value;
+  const gradeFilter = $('#course-grade-filter').value;
   const sorted = [...state.courses]
     .sort((a, b) => a.semester.localeCompare(b.semester, 'vi') || a.name.localeCompare(b.name, 'vi'))
     .filter((course) => {
-      if (!query) return true;
-      const searchable = [course.name, course.semester, course.credits, course.grade10, course.grade4,
+      const hasGrade = courseHasGrade(course);
+      const searchable = [course.name, course.semester || 'Chưa phân kỳ', course.credits, course.grade10, course.grade4,
         course.grade4 === null ? '' : course.grade4.toFixed(2), gradeLabel(course)].join(' ');
-      return normalizeCourseSearch(searchable).includes(query);
+      const matchesQuery = !query || normalizeCourseSearch(searchable).includes(query);
+      const matchesSemester = !semesterFilter || (semesterFilter === '__unassigned__' ? !course.semester.trim() : course.semester === semesterFilter);
+      const matchesGpa = !gpaFilter || (gpaFilter === 'counted' ? course.includeInGpa && hasGrade
+        : gpaFilter === 'included-ungraded' ? course.includeInGpa && !hasGrade
+          : !course.includeInGpa);
+      const matchesGrade = !gradeFilter || (gradeFilter === 'graded' ? hasGrade : !hasGrade);
+      return matchesQuery && matchesSemester && matchesGpa && matchesGrade;
     });
   for (const course of sorted) {
     const row = document.createElement('tr');
@@ -101,12 +125,14 @@ function renderCourses() {
   }
   const noCourses = state.courses.length === 0;
   const noMatches = !noCourses && sorted.length === 0;
+  const hasFilters = Boolean(query || semesterFilter || gpaFilter || gradeFilter);
   $('#empty-courses').hidden = !noCourses && !noMatches;
-  $('#empty-courses strong').textContent = noMatches ? 'Không tìm thấy môn học' : 'Chưa có môn học nào';
-  $('#empty-courses p').textContent = noMatches ? 'Thử từ khóa khác về tên môn, học kỳ hoặc điểm.' : 'Thêm môn đầu tiên để bắt đầu theo dõi GPA.';
+  $('#empty-courses strong').textContent = noMatches ? 'Không tìm thấy môn học phù hợp' : 'Chưa có môn học nào';
+  $('#empty-courses p').textContent = noMatches ? 'Thử đổi từ khóa hoặc chọn bộ lọc khác.' : 'Thêm môn đầu tiên để bắt đầu theo dõi GPA.';
   $('#empty-add').hidden = noMatches;
-  $('#course-search-count').textContent = query ? `${sorted.length}/${state.courses.length} môn` : `${state.courses.length} môn`;
+  $('#course-search-count').textContent = hasFilters ? `${sorted.length}/${state.courses.length} môn` : `${state.courses.length} môn`;
   $('#clear-course-search').hidden = !query;
+  $('#reset-course-filters').hidden = !hasFilters;
 }
 
 $('#course-search').addEventListener('input', renderCourses);
@@ -114,6 +140,14 @@ $('#clear-course-search').addEventListener('click', () => {
   $('#course-search').value = '';
   renderCourses();
   $('#course-search').focus();
+});
+document.querySelectorAll('#course-semester-filter, #course-gpa-filter, #course-grade-filter').forEach((filter) => filter.addEventListener('change', renderCourses));
+$('#reset-course-filters').addEventListener('click', () => {
+  $('#course-search').value = '';
+  $('#course-semester-filter').value = '';
+  $('#course-gpa-filter').value = '';
+  $('#course-grade-filter').value = '';
+  renderCourses();
 });
 
 function renderSemesters() {
