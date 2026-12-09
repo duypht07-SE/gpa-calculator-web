@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.1 — 2026-12-09
+
+- Đồng bộ ô tìm kiếm với kiểu ô nhập của các biểu mẫu; chuyển nút xóa ra cạnh trường để giữ khoảng đệm thống nhất.
+
 ## v0.8.0 — 2026-12-09
 
 - Thêm tìm kiếm tức thời trong bảng điểm theo tên môn, học kỳ, tín chỉ, điểm hệ 10, điểm hệ 4 và điểm chữ; không phân biệt dấu tiếng Việt.

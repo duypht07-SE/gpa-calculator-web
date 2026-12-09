@@ -41,7 +41,11 @@
     <section data-tab="gpa" hidden>
       <h2>Bảng điểm: từng môn, từng bước</h2><p class="hint">Thêm môn theo học kỳ, tín chỉ và điểm. Môn chưa có điểm chưa được tính vào GPA; bạn có thể bỏ chọn môn không tính GPA.</p>
       <div class="list-top"><span id="save-status-list" class="muted">Bảng điểm cá nhân</span><button class="pri" id="open-course" type="button">＋ Thêm môn học</button></div>
-      <div class="course-search"><div class="course-search-control"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input id="course-search" type="search" aria-label="Tìm môn học, học kỳ hoặc điểm" placeholder="Tìm môn học, học kỳ, điểm..."><button id="clear-course-search" type="button" aria-label="Xóa nội dung tìm kiếm" title="Xóa tìm kiếm" hidden>×</button></div><span id="course-search-count" class="muted" aria-live="polite"></span></div>
+      <div class="course-search">
+        <div class="course-search-control"><input id="course-search" type="search" aria-label="Tìm môn học, học kỳ hoặc điểm" placeholder="Tìm môn học, học kỳ, điểm..."></div>
+        <button id="clear-course-search" type="button" aria-label="Xóa nội dung tìm kiếm" title="Xóa tìm kiếm" hidden>×</button>
+        <span id="course-search-count" class="muted" aria-live="polite"></span>
+      </div>
       <div class="scroll"><table><thead><tr><th>MÔN HỌC</th><th>HỌC KỲ</th><th>TÍN CHỈ</th><th>ĐIỂM CHỮ</th><th></th></tr></thead><tbody id="course-list"></tbody></table>
         <div class="empty-state" id="empty-courses"><strong>Chưa có môn học nào</strong><p>Thêm môn đầu tiên để bắt đầu theo dõi GPA.</p><button class="pri" id="empty-add" type="button">＋ Thêm môn học</button></div>
       </div><p class="note">* Bạn có thể nhập điểm hệ 10 hoặc nhập trực tiếp điểm hệ 4.</p>
