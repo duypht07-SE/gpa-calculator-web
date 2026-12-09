@@ -77,11 +77,11 @@ button.pri:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1
 button:disabled { opacity: .5; cursor: not-allowed; }
 .text-button { background: transparent; border: 0; color: var(--accent); padding: 6px 4px; font-size: 13px; }
 .component-list { display: grid; gap: 10px; }
-.component-row { position: relative; display: grid; grid-template-columns: minmax(170px, 1.4fr) minmax(110px, .7fr) minmax(145px, .9fr) 38px; gap: 12px; align-items: end; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); transition: border-color .15s ease, box-shadow .15s ease; }
+.component-row { position: relative; display: grid; grid-template-columns: minmax(170px, 1.4fr) minmax(110px, .7fr) minmax(145px, .9fr) 38px; gap: 12px; align-items: end; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .15s ease, box-shadow .15s ease; }
 .component-row:focus-within { border-color: color-mix(in srgb, var(--accent) 65%, var(--line)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 12%, transparent); }
 .component-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .component-index { display: grid; place-items: center; flex: 0 0 31px; width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--mute); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.component-row input { background: var(--surface); }
+.component-row input { background: var(--bg); }
 .component-name input { font-weight: 600; }
 .component-field { min-width: 0; margin: 0; color: var(--mute); font-size: 10px; font-weight: 600; letter-spacing: .025em; }
 .component-field > span:first-child { display: block; margin-bottom: 5px; }

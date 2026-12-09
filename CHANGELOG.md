@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 — 2026-12-09
+
+- Đồng bộ nền các ô nhập trong tab Điểm môn với các biểu mẫu còn lại; đặt thẻ đầu điểm trên nền thẻ chung để tăng độ tương phản.
+
 ## v0.7.2 — 2026-12-09
 
 - Thiết kế lại tab Điểm môn với thẻ đầu điểm, nhãn trường nhập, đơn vị %, điểm /10 và bố cục riêng cho điện thoại.
