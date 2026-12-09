@@ -14,13 +14,12 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 | UT-04 | Unit | GPA grouped by semester | Each semester has credit-weighted GPA |
 | UT-05 | Unit/boundary | Target GPA possible, already achieved, unreachable, credits complete, invalid total | Correct status and required GPA |
 | UT-06 | Unit | Component weights equal 100, differ from 100, invalid score | Weighted score or clear failure status |
-| UT-07 | Unit/security | Register with unique/duplicate email and phone; exercise password policy; login with correct/wrong credentials; issue a temporary password for matching/mismatched email and phone; consume it and change password | Duplicate fields and mismatched account details are rejected; temporary password works once and forces a confirmed new password; no plaintext password is stored |
-| UT-08 | Unit/data | First local account after legacy anonymous data exists | State migrates to the first account key and old shared key is removed |
-| AT-07 | Acceptance | Register with email and phone; try registering again with either value; enter app | Duplicate email or phone shows a field-level message; account is created and data is scoped to its ID |
-| AT-08 | Acceptance | Logout, switch accounts, refresh, log in again | Session gates the app and each profile shows only its own GPA state |
-| AT-09 | Acceptance | Request a temporary password with matching and mismatched email/phone, log in using it, then set a new password | Mismatch is rejected; temporary password is one-use; login forces password change and confirmation before the app opens |
-| AT-10 | Acceptance/accessibility | Press Enter through login/register/reset/change-password inputs and use Vietnamese IME composition | Focus advances to the next field; final field submits; IME Enter is not intercepted |
-| AT-11 | Acceptance/accessibility | Toggle password visibility; submit missing/invalid password, duplicate account data, and wrong login | Eye icon changes state; specific inline error appears and focuses the affected field |
+| UT-07 | Unit/data | Load a valid personal state and malformed or absent local state | Valid data loads; malformed or absent data safely falls back to the empty state |
+| UT-08 | Unit/data | Migrate prior anonymous state into an account profile (legacy utility) | Existing data is copied once and validated |
+| AT-07 | Acceptance | Open the app in a fresh browser profile | GPA calculator opens immediately without registration or login |
+| AT-08 | Acceptance | Add courses, refresh, close and reopen the browser | Data remains on the same browser profile |
+| AT-09 | Acceptance | Export JSON on one device and restore it on another | Valid backup restores the GPA state; malformed input is rejected without replacing current data |
+| AT-10 | Acceptance | Upgrade with an existing account session and previously saved GPA state | The active profile's GPA data appears in the personal app; original stored data remains available |
 | AT-01 | Acceptance | Add, edit and delete course | Table and overview update; deleting requests confirmation |
 | AT-02 | Acceptance | Add an ungraded course and toggle GPA inclusion | Registration credits update; GPA only uses eligible graded courses |
 | AT-03 | Acceptance | Enter component weights and scores | Result appears only when all inputs are valid and weights total 100% |
@@ -30,9 +29,9 @@ Unit tests cover pure calculation rules in `src/js/calculator.js`. Manual accept
 
 ## Automated results
 
-Run `npm test` (or `node --test`). Automated tests exercise account registration/login/temporary-password reset, per-user storage and migration, conversion thresholds, weighted GPA and F, empty state, semester summary, goal feasibility, component weighting, state validation, persistence, and CSV escaping.
+Run `npm test` (or `node --test`). Automated tests cover GPA calculations, local state validation and persistence, conversion thresholds, weighted GPA and F, semester summary, goal feasibility, component weighting, and CSV escaping.
 
-Browser acceptance cases AT-01–AT-09 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
+Browser acceptance cases AT-01–AT-10 remain a release checklist because this environment has no interactive browser session. Run them on the GitHub Pages URL before announcing a public release.
 
 ## Acceptance note
 

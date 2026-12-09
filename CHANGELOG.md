@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.0 — 2026-12-09
+
+- Chuyển sang chế độ GPA cá nhân: mở web là sử dụng, bỏ toàn bộ giao diện và xử lý đăng ký, đăng nhập, quên mật khẩu, đăng xuất.
+- Lưu dữ liệu vào một hồ sơ cục bộ trên thiết bị; tự chuyển dữ liệu từ hồ sơ đang dùng trước đây khi có thể và giữ nguyên bản cũ cho an toàn.
+- Cập nhật tài liệu theo mô hình không tài khoản, lưu cục bộ và sao lưu thủ công giữa các thiết bị.
+
 ## v0.6.1 — 2026-12-08
 
 - Áp dụng cùng kiểu chữ, chiều cao, viền, bo góc và nền cho ô nhập số điện thoại như các trường biểu mẫu khác.

@@ -1,11 +1,44 @@
 import { DEFAULT_SCALE, coursePoints, requiredFutureGpa, summarize, summarizeBySemester, weightedComponentGrade } from './calculator.js';
-import { EMPTY_STATE, csvForCourses, loadState, migrateLegacyState, saveState, validateState } from './storage.js';
-import { AuthError, addPhoneToAccount, authenticate, changePassword, currentSession, dataKeyForUser, endSession, issueTemporaryPassword, registerAccount, startSession } from './auth.js';
+import { STORAGE_KEY, csvForCourses, loadState, saveState, storageKeyForUser, validateState } from './storage.js';
 
 const $ = (selector) => document.querySelector(selector);
-let currentUser = currentSession();
-let state = currentUser ? loadState(localStorage, dataKeyForUser(currentUser)) : structuredClone(EMPTY_STATE);
 let toastTimer;
+
+function migrateAccountDataToPersonalStorage() {
+  try {
+    const personalState = validateState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+    if (personalState) return;
+    let sourceKey = null;
+    try {
+      const previousSessionId = sessionStorage.getItem('gpa-calculator.session.v1');
+      if (previousSessionId) sourceKey = storageKeyForUser(previousSessionId);
+    } catch { /* A missing legacy session is fine; anonymous data or a single saved profile can still migrate. */ }
+    if (sourceKey && localStorage.getItem(sourceKey) === null) sourceKey = null;
+    if (!sourceKey) {
+      const candidates = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith(`${STORAGE_KEY}.`)) continue;
+        try { if (validateState(JSON.parse(localStorage.getItem(key) || 'null'))) candidates.push(key); }
+        catch { /* Ignore malformed legacy records without deleting them. */ }
+      }
+      if (candidates.length === 1) sourceKey = candidates[0];
+      else if (candidates.length > 1) {
+        try {
+          const oldAccounts = JSON.parse(localStorage.getItem('gpa-calculator.accounts.v1') || '[]');
+          const newestFirst = Array.isArray(oldAccounts) ? [...oldAccounts].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))) : [];
+          sourceKey = newestFirst.map((account) => `${STORAGE_KEY}.${encodeURIComponent(account.id)}`).find((key) => candidates.includes(key)) || candidates.at(-1);
+        } catch { sourceKey = candidates.at(-1); }
+      }
+    }
+    if (!sourceKey) return;
+    const existing = validateState(JSON.parse(localStorage.getItem(sourceKey) || 'null'));
+    if (existing) saveState(existing, localStorage, STORAGE_KEY);
+  } catch { /* Keep the old account data intact if it cannot be migrated. */ }
+}
+
+migrateAccountDataToPersonalStorage();
+let state = loadState(localStorage, STORAGE_KEY);
 
 function announce(message) {
   const toast = $('#toast');
@@ -15,215 +48,9 @@ function announce(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
-function showAuthPanel(panel) {
-  $('#auth-message').textContent = '';
-  clearPasswords();
-  for (const id of ['login-form', 'register-form', 'reset-form', 'temporary-password-panel', 'change-password-form', 'phone-migration-form']) {
-    document.getElementById(id).hidden = id !== `${panel}-form` && id !== panel;
-  }
-  document.querySelector('.auth-switch').hidden = !['login', 'register'].includes(panel);
-  document.querySelectorAll('[data-auth-panel="login"], [data-auth-panel="register"]').forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.authPanel === panel));
-  });
-}
-
-function clearPasswords() {
-  document.querySelectorAll('.password-field input').forEach((input) => { input.value = ''; input.type = 'password'; });
-  document.querySelectorAll('.password-toggle').forEach((button) => {
-    button.classList.remove('is-visible'); button.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-label', 'Hiện mật khẩu'); button.title = 'Hiện mật khẩu';
-  });
-}
-
-function showTemporaryPassword(password) {
-  $('#temporary-password').textContent = password;
-  $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
-  $('#temporary-password-panel').hidden = false; $('#change-password-form').hidden = true; $('#phone-migration-form').hidden = true;
-  document.querySelector('.auth-switch').hidden = true;
-  $('#auth-message').textContent = '';
-  clearPasswords();
-}
-
-function activateUser(user) {
-  currentUser = user;
-  clearPasswords();
-  $('#temporary-password').textContent = '';
-  if (!user.phone) {
-    $('#auth-view').hidden = false; $('#app-view').hidden = true;
-    $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
-    $('#temporary-password-panel').hidden = true; $('#change-password-form').hidden = true; $('#phone-migration-form').hidden = false;
-    document.querySelector('.auth-switch').hidden = true;
-    return;
-  }
-  if (user.mustChangePassword) {
-    $('#auth-view').hidden = false; $('#app-view').hidden = true;
-    $('#login-form').hidden = true; $('#register-form').hidden = true; $('#reset-form').hidden = true;
-    $('#temporary-password-panel').hidden = true; $('#change-password-form').hidden = false; $('#phone-migration-form').hidden = true;
-    document.querySelector('.auth-switch').hidden = true;
-    return;
-  }
-  state = loadState(localStorage, dataKeyForUser(user));
-  $('#account-label').textContent = user.name;
-  $('#auth-view').hidden = true;
-  $('#app-view').hidden = false;
-  document.querySelector('.auth-switch').hidden = false;
-  render();
-  showTab(location.hash.slice(1));
-}
-
-function clearFormErrors(form) {
-  form.querySelectorAll('[data-auth-error]').forEach((element) => { element.textContent = ''; });
-  form.querySelectorAll('[aria-invalid="true"]').forEach((element) => element.removeAttribute('aria-invalid'));
-}
-
-function setFieldError(form, fieldId, message) {
-  const input = document.getElementById(fieldId);
-  const output = form.querySelector(`[data-auth-error="${fieldId}"]`);
-  if (input) input.setAttribute('aria-invalid', 'true');
-  if (output) output.textContent = message;
-  if (input && form.querySelectorAll('[aria-invalid="true"]').length === 1) input.focus();
-}
-
-function passwordPolicyMessage(password) {
-  const missing = [];
-  if (!/\p{L}/u.test(password)) missing.push('ít nhất 1 chữ cái');
-  if (!/[0-9]/.test(password)) missing.push('ít nhất 1 chữ số');
-  if (!/[~!@#$%^&*()_+]/.test(password)) missing.push('ít nhất 1 ký tự đặc biệt trong ~!@#$%^&*()_+');
-  return `Mật khẩu chưa đạt yêu cầu: cần ${missing.join(', ')}.`;
-}
-
-function reportAuthError(formId, error) {
-  const form = document.getElementById(formId);
-  if (error instanceof AuthError) {
-    const code = error.code;
-    if (formId === 'login-form' && code === 'invalid_login') {
-      setFieldError(form, 'login-email', 'Email hoặc mật khẩu chưa đúng.');
-      setFieldError(form, 'login-password', 'Email hoặc mật khẩu chưa đúng.'); return;
-    }
-    const phoneField = ({ 'register-form': 'register-phone', 'reset-form': 'reset-phone', 'phone-migration-form': 'legacy-phone' })[formId];
-    if (code === 'invalid_name') { setFieldError(form, 'register-name', error.message); return; }
-    if (code === 'invalid_email') { setFieldError(form, formId === 'register-form' ? 'register-email' : 'reset-email', error.message); return; }
-    if (code === 'invalid_phone') { setFieldError(form, phoneField || 'legacy-phone', error.message); return; }
-    if (code === 'email_exists') { setFieldError(form, 'register-email', error.message); return; }
-    if (code === 'phone_exists') { setFieldError(form, phoneField || 'legacy-phone', error.message); return; }
-    if (code === 'account_details_mismatch') {
-      setFieldError(form, 'reset-email', 'Email hoặc số điện thoại chưa khớp với thông tin đã đăng ký.');
-      setFieldError(form, 'reset-phone', 'Email hoặc số điện thoại chưa khớp với thông tin đã đăng ký.'); return;
-    }
-    if (code === 'weak_password' || code === 'password_policy') {
-      const field = formId === 'register-form' ? 'register-password' : 'change-password';
-      const value = document.getElementById(field).value;
-      setFieldError(form, field, code === 'weak_password'
-        ? (value.length > 128 ? 'Mật khẩu tối đa 128 ký tự.' : 'Mật khẩu cần ít nhất 8 ký tự.')
-        : passwordPolicyMessage(value)); return;
-    }
-    if (code === 'password_mismatch') {
-      setFieldError(form, formId === 'register-form' ? 'register-confirm' : 'change-confirm', 'Mật khẩu xác nhận không khớp.'); return;
-    }
-    $('#auth-message').textContent = error.message;
-    return;
-  }
-  $('#auth-message').textContent = 'Không thể hoàn tất thao tác. Hãy thử lại trong HTTPS hoặc localhost.';
-}
-
-document.querySelectorAll('[data-auth-panel]').forEach((button) => button.addEventListener('click', () => showAuthPanel(button.dataset.authPanel)));
-document.querySelectorAll('.password-toggle').forEach((button) => button.addEventListener('click', () => {
-  const input = document.getElementById(button.dataset.passwordTarget);
-  const reveal = input.type === 'password';
-  input.type = reveal ? 'text' : 'password';
-  button.classList.toggle('is-visible', reveal);
-  button.setAttribute('aria-pressed', String(reveal));
-  button.setAttribute('aria-label', reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
-  button.title = reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
-}));
-
-for (const formId of ['login-form', 'register-form', 'reset-form', 'change-password-form', 'phone-migration-form']) {
-  const form = document.getElementById(formId);
-  form.addEventListener('input', (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    event.target.removeAttribute('aria-invalid');
-    const output = form.querySelector(`[data-auth-error="${event.target.id}"]`);
-    if (output) output.textContent = '';
-  });
-  form.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
-    const fields = [...form.querySelectorAll('input:not([type="hidden"]):not([disabled])')];
-    const next = fields[fields.indexOf(event.target) + 1];
-    if (next) {
-      event.preventDefault();
-      next.focus();
-    }
-  });
-}
-
-$('#login-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
-  try {
-    const user = await authenticate({ email: $('#login-email').value, password: $('#login-password').value });
-    startSession(user); activateUser(user);
-  } catch (error) { reportAuthError('login-form', error); }
-  finally { if (submit) submit.disabled = false; }
-});
-
-$('#register-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
-  try {
-    const result = await registerAccount({ name: $('#register-name').value, email: $('#register-email').value, phone: $('#register-phone').value,
-      password: $('#register-password').value, confirmPassword: $('#register-confirm').value });
-    migrateLegacyState(result.user.id);
-    startSession(result.user); activateUser(result.user);
-  } catch (error) { reportAuthError('register-form', error); }
-  finally { if (submit) submit.disabled = false; }
-});
-
-$('#reset-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
-  try {
-    const result = await issueTemporaryPassword({ email: $('#reset-email').value, phone: $('#reset-phone').value });
-    lastTemporaryEmail = result.user.email;
-    $('#reset-form').reset(); showTemporaryPassword(result.temporaryPassword);
-  } catch (error) { reportAuthError('reset-form', error); }
-  finally { if (submit) submit.disabled = false; }
-});
-
-let lastTemporaryEmail = '';
-$('#copy-temporary-password').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#temporary-password').textContent); $('#auth-message').textContent = 'Đã sao chép mật khẩu tạm.'; }
-  catch { $('#auth-message').textContent = 'Không sao chép tự động được; hãy chọn và chép mật khẩu tạm thủ công.'; }
-});
-$('#temporary-password-to-login').addEventListener('click', () => {
-  showAuthPanel('login'); $('#login-email').value = lastTemporaryEmail;
-  $('#auth-message').textContent = 'Nhập mật khẩu tạm vừa cấp. Sau khi đăng nhập, bạn sẽ đặt mật khẩu mới.';
-  $('#login-password').focus();
-});
-
-$('#change-password-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget); const submit = event.submitter; if (submit) submit.disabled = true;
-  try {
-    const user = await changePassword({ userId: currentUser.id, password: $('#change-password').value, confirmPassword: $('#change-confirm').value });
-    startSession(user); activateUser(user);
-  } catch (error) { reportAuthError('change-password-form', error); }
-  finally { if (submit) submit.disabled = false; }
-});
-
-$('#phone-migration-form').addEventListener('submit', (event) => {
-  event.preventDefault(); $('#auth-message').textContent = ''; clearFormErrors(event.currentTarget);
-  try {
-    const user = addPhoneToAccount(currentUser.id, $('#legacy-phone').value);
-    startSession(user); activateUser(user);
-  } catch (error) { reportAuthError('phone-migration-form', error); }
-});
-
-$('#logout').addEventListener('click', () => {
-  endSession(); currentUser = null; state = structuredClone(EMPTY_STATE);
-  $('#app-view').hidden = true; $('#auth-view').hidden = false; $('#login-form').reset();
-  document.querySelector('.auth-switch').hidden = false; showAuthPanel('login');
-});
-
 function persist() {
   try {
-    if (!currentUser) throw new Error('not_authenticated');
-    saveState(state, localStorage, dataKeyForUser(currentUser));
+    saveState(state, localStorage, STORAGE_KEY);
     $('#save-status').textContent = 'Đã lưu trên thiết bị này';
   } catch {
     $('#save-status').textContent = 'Không thể lưu dữ liệu';
@@ -433,10 +260,5 @@ document.querySelectorAll('.tabs [data-t]').forEach((button) => button.addEventL
 }));
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
-if (currentUser) {
-  activateUser(currentUser);
-} else {
-  $('#auth-view').hidden = false;
-  $('#app-view').hidden = true;
-  showAuthPanel('login');
-}
+render();
+showTab(location.hash.slice(1));

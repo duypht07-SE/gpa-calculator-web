@@ -2,21 +2,18 @@
 
 - Dự án: GPA Calculator Web
 - Phiên bản thiết kế: 1.3
-- Trạng thái: tài khoản cục bộ `v0.6.0`
+- Trạng thái: ứng dụng cá nhân không tài khoản `v0.7.0`
 
 ## 1. Quyết định kiến trúc
 
-Ứng dụng tĩnh, chạy hoàn toàn trên trình duyệt và triển khai được trên GitHub Pages. Dùng ES modules, không framework, không backend, không analytics và không thư viện runtime. Tách logic nghiệp vụ khỏi giao diện để kiểm thử độc lập. Không có database server: account registry và từng hồ sơ GPA ở `localStorage`; session ở `sessionStorage`.
+Ứng dụng tĩnh, chạy hoàn toàn trên trình duyệt và triển khai được trên GitHub Pages. Dùng ES modules, không framework, không backend, không analytics và không thư viện runtime. Tách logic nghiệp vụ khỏi giao diện để kiểm thử độc lập. Không có database server hoặc luồng xác thực; một state cá nhân được lưu tại `localStorage`.
 
 ```mermaid
 flowchart LR
   U[Người dùng] --> V[UI: index.html + app.js]
   V --> D[Domain: calculator.js]
-  V --> A[Auth: auth.js]
   V --> S[Storage: storage.js]
-  A --> L[(localStorage: accounts)]
-  A --> Q[(sessionStorage: session)]
-  S --> D[(localStorage: per-user GPA state)]
+  S --> D[(localStorage: personal GPA state)]
   T[Node test runner] --> D
 ```
 
@@ -40,20 +37,9 @@ Course
   includeInGpa: boolean
   passed: boolean
 
-LocalAccount
-  id: string
-  name: string
-  email: string (normalized lowercase)
-  phone: string (normalized, unique in local registry)
-  salt: hex (16 random bytes)
-  passwordHash: hex (PBKDF2-HMAC-SHA-256, 600000 iterations)
-  temporaryPasswordSalt: hex (optional, 16 random bytes)
-  temporaryPasswordHash: hex (optional, PBKDF2-HMAC-SHA-256)
-  passwordChangeRequired: boolean
-  iterations: number
 ```
 
-Một môn chỉ có thể có `grade10` hoặc `grade4`; môn chưa có điểm được giữ trong tín chỉ đăng ký nhưng chưa tham gia GPA. `localStorage` key `gpa-calculator.state.v1.<user-id>` lưu state từng hồ sơ; ghi toàn bộ state bằng một lần `setItem`. Account registry ở `gpa-calculator.accounts.v1`; session chỉ tồn tại trong tab hiện tại.
+Một môn chỉ có thể có `grade10` hoặc `grade4`; môn chưa có điểm được giữ trong tín chỉ đăng ký nhưng chưa tham gia GPA. `localStorage` key `gpa-calculator.state.v1` lưu toàn bộ hồ sơ cá nhân bằng một lần `setItem`. Các bản trước có state theo user ID; lần nâng cấp đầu tiên chép state đang hoạt động về key cá nhân, đồng thời giữ nguyên bản cũ.
 
 ## 3. Quy tắc nghiệp vụ
 
@@ -79,9 +65,9 @@ flowchart TD
   I -- Sai --> C
 ```
 
-Use cases chính: đăng ký/đăng nhập; cấp mật khẩu tạm và bắt đổi mật khẩu; quản lý môn; xem GPA tổng/kỳ; tính điểm thành phần; kiểm tra mục tiêu; chạy mô phỏng; cấu hình thang điểm; xuất CSV/JSON và khôi phục JSON.
+Use cases chính: mở và sử dụng trực tiếp; quản lý môn; xem GPA tổng/kỳ; tính điểm thành phần; kiểm tra mục tiêu; chạy mô phỏng; cấu hình thang điểm; xuất CSV/JSON và khôi phục JSON.
 
-Luồng tài khoản: đăng ký chuẩn hóa email/số điện thoại, từ chối giá trị trùng trong registry cục bộ, xác nhận chính sách mật khẩu rồi tạo salt/hash. Đăng nhập so khớp hash và tạo session trong tab. Quên mật khẩu so email + số điện thoại cục bộ, tạo mật khẩu tạm ngẫu nhiên, chỉ lưu hash và hiển thị một lần. Dùng mật khẩu tạm sẽ xóa hash tạm, bật cờ bắt đổi mật khẩu; chỉ khi mật khẩu mới và xác nhận hợp lệ thì tài khoản vào ứng dụng.
+Luồng sử dụng: mở web thì state cá nhân được nạp từ localStorage; mọi thay đổi hợp lệ được ghi lại ngay. Khôi phục JSON xác thực toàn bộ state trước khi thay thế. Khi nâng cấp từ bản có tài khoản, state của phiên đang hoạt động được chép sang key cá nhân nếu key mới chưa tồn tại; state nguồn không bị xóa.
 
 ## 5. Giao diện
 
@@ -95,24 +81,23 @@ Luồng tài khoản: đăng ký chuẩn hóa email/số điện thoại, từ c
 ## 6. Thành phần và API
 
 - `calculator.js`: `grade10To4`, `summarize`, `summarizeBySemester`, `requiredFutureGpa`, `weightedComponentGrade` — hàm thuần, không thao tác DOM/storage.
-- `auth.js`: `registerAccount`, `authenticate`, `issueTemporaryPassword`, `changePassword`, `addPhoneToAccount`, `currentSession` — quản lý tài khoản local, salted PBKDF2, mật khẩu tạm một lần và session tab.
-- `storage.js`: `loadState`, `saveState`, `validateState`, `migrateLegacyState`, `csvForCourses` — kiểm tra dữ liệu trước khi ghi và tách khóa theo user ID.
+- `storage.js`: `loadState`, `saveState`, `validateState`, `storageKeyForUser`, `csvForCourses` — kiểm tra dữ liệu trước khi ghi và duy trì state cá nhân.
 - `app.js`: khởi tạo, xử lý biểu mẫu, điều phối domain/storage, render DOM bằng `textContent`.
 - `tests/*.test.js`: `node --test`; không cần cài dependency.
 
 ## 7. Bảo mật, quyền riêng tư và giới hạn
 
-Dữ liệu và tài khoản chỉ được lưu trong trình duyệt hiện tại. Mật khẩu và mật khẩu tạm không lưu dạng rõ; dùng PBKDF2-HMAC-SHA-256 với 600.000 vòng và salt ngẫu nhiên riêng. Email/số điện thoại chỉ là thông tin đối chiếu cục bộ, không chứng minh quyền sở hữu; mật khẩu tạm hiển thị trên trang và không gửi email/SMS. Web Crypto yêu cầu secure context, nên dùng HTTPS trên Pages hoặc localhost. Vì static hosting không có backend, không có đồng bộ, rate limit/server-side lockout, và local login không mã hóa GPA state. Ai truy cập cùng browser profile có thể xem localStorage/bỏ qua giao diện. Import JSON được validate; nên tải backup trước khi xóa dữ liệu.
+Dữ liệu chỉ được lưu trong trình duyệt hiện tại và không được mã hóa trong localStorage. Không có xác thực hay khóa truy cập; người dùng chung quyền truy cập browser profile có thể xem hoặc sửa dữ liệu. Không có đồng bộ tự động giữa thiết bị. Import JSON được validate; nên giữ bản backup trước khi xóa dữ liệu hoặc chuyển thiết bị.
 
 ## 8. Traceability
 
 | Yêu cầu | Thiết kế/hiện thực |
 |---|---|
 | FR-02, FR-03 | Course model, `summarize`, `summarizeBySemester`, CRUD môn |
-| FR-01, FR-08, FR-09 | `auth.js`, login/register/reset forms, per-user localStorage keys |
+| FR-01, FR-08, FR-09 | Mở thẳng app, `storage.js`, localStorage state key, backup/restore JSON |
 | FR-04 | `weightedComponentGrade` và bộ tính điểm thành phần |
 | FR-05, FR-06 | mô phỏng không ghi dữ liệu, `requiredFutureGpa` |
 | FR-07 | scale settings, JSON backup/restore, CSV UTF-8 BOM |
-| NFR-01, NFR-04 | static hosting, localStorage, local auth không gửi dữ liệu lên server |
+| NFR-01, NFR-04 | static hosting, không tài khoản/backend, dữ liệu chỉ trong localStorage |
 | NFR-02, NFR-07 | CSS responsive, semantic labels, keyboard focus |
 | NFR-05, NFR-06 | validate state, module domain thuần, unit tests |
