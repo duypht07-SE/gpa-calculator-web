@@ -71,11 +71,11 @@ Luồng sử dụng: mở web thì state cá nhân được nạp từ localStor
 
 ## 5. Giao diện
 
-- Bố cục bám mẫu HTML tham khảo: khung trung tâm tối đa 860px, nền chấm, badge vàng, thẻ viền xanh đậm có bóng lệch và thanh tab sticky có biểu tượng.
-- Sáu tab độc lập: Tổng quan, Bảng điểm, Điểm môn, Mô phỏng, Mục tiêu và Cài đặt. Tab được phản ánh vào URL hash để có thể mở trực tiếp.
-- Tổng quan hiển thị GPA, tín chỉ đạt, số môn, tiến độ chương trình và GPA theo kỳ.
-- Bảng điểm quản lý môn; các tab còn lại nhóm đúng chức năng tương ứng. Header có trạng thái lưu cục bộ và chuyển sáng/tối.
-- Mobile: tab cuộn ngang, biểu mẫu xếp cột, bảng có thể cuộn ngang; desktop giữ khung đọc hẹp, tập trung.
+- Bố cục ưu tiên khả năng tự bắt đầu: trang Tổng quan hiển thị hướng dẫn 3 bước và nút thêm môn khi hồ sơ chưa có môn; người dùng chỉ cần nhập tên và tín chỉ, có thể bổ sung điểm sau.
+- Sáu mục điều hướng có tên và mô tả ngắn: Tổng quan, Môn học, Tính điểm môn, Mô phỏng, Mục tiêu, Dữ liệu. Mỗi chức năng hiện có vẫn là một tab riêng và được phản ánh vào URL hash.
+- Tổng quan hiển thị GPA, tín chỉ đạt, số môn có điểm, tiến độ tín chỉ và GPA theo kỳ; các nút liên kết đưa người dùng tới đúng chức năng.
+- Trạng thái lưu cục bộ, công tắc sáng/tối và chỉ dẫn bằng ngôn ngữ phổ thông giúp người dùng hiểu dữ liệu được lưu ở đâu và thao tác tiếp theo.
+- Mobile: điều hướng xếp lưới, bảng môn chuyển thành thẻ, biểu mẫu xếp cột; desktop giữ bố cục rộng vừa và các khu vực được phân nhóm.
 - Accessibility: label rõ ràng, lỗi bằng văn bản, trạng thái lưu dùng `aria-live`, focus bàn phím nhìn thấy được, không chỉ dùng màu để truyền trạng thái.
 
 ## 6. Thành phần và API

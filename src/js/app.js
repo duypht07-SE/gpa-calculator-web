@@ -51,9 +51,11 @@ function announce(message) {
 function persist() {
   try {
     saveState(state, localStorage, STORAGE_KEY);
-    $('#save-status').textContent = 'Đã lưu trên thiết bị này';
+    $('#save-status').textContent = 'Đã lưu';
+    $('#save-status').parentElement.classList.remove('has-error');
   } catch {
-    $('#save-status').textContent = 'Không thể lưu dữ liệu';
+    $('#save-status').textContent = 'Lỗi lưu';
+    $('#save-status').parentElement.classList.add('has-error');
     announce('Trình duyệt không lưu được dữ liệu. Hãy tải bản sao lưu.');
   }
   render();
@@ -108,18 +110,19 @@ function renderCourses() {
   for (const course of sorted) {
     const row = document.createElement('tr');
     const name = document.createElement('td');
+    name.dataset.label = 'Môn học';
     const nameText = document.createElement('span');
     nameText.className = 'course-name'; nameText.textContent = course.name;
     name.append(nameText);
-    const semester = document.createElement('td'); semester.textContent = course.semester || 'Chưa phân kỳ';
-    const credits = document.createElement('td'); credits.textContent = String(course.credits);
-    const grade = document.createElement('td');
+    const semester = document.createElement('td'); semester.dataset.label = 'Học kỳ'; semester.textContent = course.semester || 'Chưa phân kỳ';
+    const credits = document.createElement('td'); credits.dataset.label = 'Tín chỉ'; credits.textContent = String(course.credits);
+    const grade = document.createElement('td'); grade.dataset.label = 'Điểm chữ';
     const badge = document.createElement('span'); badge.className = `course-grade${gradeLabel(course) === 'F' ? ' grade-f' : ''}`; badge.textContent = gradeLabel(course);
     grade.append(badge);
-    const actions = document.createElement('td');
+    const actions = document.createElement('td'); actions.dataset.label = 'Thao tác';
     const buttons = document.createElement('div'); buttons.className = 'row-actions';
     for (const [label, action] of [['Sửa môn', () => openCourse(course)], ['Xóa môn', () => deleteCourse(course.id)]]) {
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = label === 'Sửa môn' ? '✎' : '×'; button.setAttribute('aria-label', label); button.addEventListener('click', action); buttons.append(button);
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = label === 'Sửa môn' ? 'Sửa' : 'Xóa'; button.title = label; button.setAttribute('aria-label', label); button.addEventListener('click', action); buttons.append(button);
     }
     actions.append(buttons); row.append(name, semester, credits, grade, actions); body.append(row);
   }
@@ -178,6 +181,9 @@ function renderGoal() {
 
 function render() {
   const stats = summarize(state.courses, state.settings.scale || DEFAULT_SCALE);
+  const hasCourses = state.courses.length > 0;
+  $('#welcome-card').hidden = hasCourses;
+  $('#dashboard-actions').hidden = !hasCourses;
   $('#overall-gpa').textContent = stats.gpa === null ? '—' : stats.gpa.toFixed(2);
   $('#earned-credits').textContent = Number.isInteger(stats.earnedCredits) ? String(stats.earnedCredits) : stats.earnedCredits.toFixed(1);
   $('#course-count').textContent = String(stats.gradedCourses);
@@ -204,6 +210,8 @@ function renderScaleFields() {
 
 function openCourse(course = null) {
   $('#course-form').reset();
+  courseFormMessage.hidden = true;
+  courseFormMessage.textContent = '';
   $('#course-id').value = course?.id || '';
   $('#dialog-title').textContent = course ? 'Chỉnh sửa môn học' : 'Thêm môn học';
   $('#course-name').value = course?.name || '';
@@ -216,6 +224,14 @@ function openCourse(course = null) {
   $('#course-name').focus();
 }
 
+const courseFormMessage = document.createElement('p');
+courseFormMessage.className = 'form-message';
+courseFormMessage.setAttribute('role', 'status');
+courseFormMessage.setAttribute('aria-live', 'polite');
+courseFormMessage.hidden = true;
+$('.check-label').before(courseFormMessage);
+$('#course-form').addEventListener('input', () => { courseFormMessage.hidden = true; });
+
 function deleteCourse(id) {
   if (!window.confirm('Xóa môn học này khỏi bảng điểm?')) return;
   state.courses = state.courses.filter((course) => course.id !== id);
@@ -224,6 +240,8 @@ function deleteCourse(id) {
 
 $('#open-course').addEventListener('click', () => openCourse());
 $('#empty-add').addEventListener('click', () => openCourse());
+$('#welcome-add-course').addEventListener('click', () => openCourse());
+$('#dashboard-add-course').addEventListener('click', () => openCourse());
 $('#close-dialog').addEventListener('click', () => $('#course-dialog').close());
 $('#cancel-course').addEventListener('click', () => $('#course-dialog').close());
 $('#course-form').addEventListener('submit', (event) => {
@@ -231,9 +249,17 @@ $('#course-form').addEventListener('submit', (event) => {
   const name = $('#course-name').value.trim();
   const credits = Number($('#course-credits').value);
   const raw10 = $('#course-grade').value.trim(); const raw4 = $('#course-grade4').value.trim();
-  if (!name || !Number.isFinite(credits) || credits <= 0 || credits > 50 || (raw10 && raw4) ||
-      (raw10 && (Number(raw10) < 0 || Number(raw10) > 10)) || (raw4 && (Number(raw4) < 0 || Number(raw4) > 4))) {
-    announce('Kiểm tra tên, tín chỉ và điểm. Chỉ nhập điểm hệ 10 hoặc hệ 4.'); return;
+  let error = '';
+  if (!name) error = 'Nhập tên môn học để tiếp tục.';
+  else if (!Number.isFinite(credits) || credits <= 0 || credits > 50) error = 'Số tín chỉ cần lớn hơn 0 và không quá 50.';
+  else if (raw10 && raw4) error = 'Chọn nhập điểm hệ 10 hoặc điểm hệ 4, không nhập cả hai.';
+  else if (raw10 && (Number(raw10) < 0 || Number(raw10) > 10)) error = 'Điểm hệ 10 cần nằm trong khoảng 0 đến 10.';
+  else if (raw4 && (Number(raw4) < 0 || Number(raw4) > 4)) error = 'Điểm hệ 4 cần nằm trong khoảng 0 đến 4.';
+  if (error) {
+    courseFormMessage.textContent = error;
+    courseFormMessage.hidden = false;
+    announce(error);
+    return;
   }
   const id = $('#course-id').value || crypto.randomUUID();
   const course = { id, name, semester: $('#course-semester').value.trim(), credits,
@@ -241,6 +267,7 @@ $('#course-form').addEventListener('submit', (event) => {
     includeInGpa: $('#course-included').checked };
   const index = state.courses.findIndex((item) => item.id === id);
   if (index < 0) state.courses.push(course); else state.courses[index] = course;
+  courseFormMessage.hidden = true;
   $('#course-dialog').close(); persist(); announce(index < 0 ? 'Đã thêm môn học.' : 'Đã cập nhật môn học.');
 });
 
@@ -371,11 +398,29 @@ const TAB_KEYS = ['tq', 'gpa', 'mon', 'mp', 'muctieu', 'cd'];
 function showTab(tab, updateAddress = false) {
   const selected = TAB_KEYS.includes(tab) ? tab : 'tq';
   document.querySelectorAll('[data-tab]').forEach((panel) => { panel.hidden = panel.dataset.tab !== selected; });
-  document.querySelectorAll('.tabs [data-t]').forEach((button) => { button.setAttribute('aria-selected', String(button.dataset.t === selected)); });
+  document.querySelectorAll('.tabs [data-t]').forEach((button) => {
+    const isSelected = button.dataset.t === selected;
+    button.setAttribute('aria-selected', String(isSelected));
+    button.tabIndex = isSelected ? 0 : -1;
+  });
   if (updateAddress) history.replaceState(null, '', `#${selected}`);
 }
-document.querySelectorAll('.tabs [data-t]').forEach((button) => button.addEventListener('click', () => {
+const tabButtons = [...document.querySelectorAll('.tabs [data-t]')];
+tabButtons.forEach((button) => button.addEventListener('click', () => {
   showTab(button.dataset.t, true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+tabButtons.forEach((button, index) => button.addEventListener('keydown', (event) => {
+  const next = event.key === 'ArrowRight' ? (index + 1) % tabButtons.length
+    : event.key === 'ArrowLeft' ? (index - 1 + tabButtons.length) % tabButtons.length
+      : event.key === 'Home' ? 0 : event.key === 'End' ? tabButtons.length - 1 : -1;
+  if (next < 0) return;
+  event.preventDefault();
+  tabButtons[next].focus();
+  tabButtons[next].click();
+}));
+document.querySelectorAll('[data-go-tab]').forEach((button) => button.addEventListener('click', () => {
+  showTab(button.dataset.goTab, true);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }));
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));

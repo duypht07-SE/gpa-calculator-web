@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0 — 2026-12-14
+
+- Thiết kế lại giao diện để người mới biết bắt đầu từ trang Tổng quan; thêm hướng dẫn 3 bước và nút thêm môn ở vị trí dễ thấy.
+- Làm rõ nhãn và mô tả từng chức năng; cải thiện thông báo lỗi khi nhập môn.
+- Tối ưu bảng môn thành thẻ dễ đọc trên điện thoại; làm mới bố cục, màu sắc, tương phản và trạng thái điều hướng.
+
 ## v0.9.0 — 2026-12-09
 
 - Thêm bộ lọc môn theo học kỳ, tình trạng tính GPA và tình trạng có điểm; các bộ lọc kết hợp với ô tìm kiếm, có số lượng kết quả và nút đặt lại.

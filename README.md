@@ -1,10 +1,10 @@
 # GPA của tôi
 
-Ứng dụng GPA cá nhân giúp theo dõi điểm học phần, GPA và mục tiêu tốt nghiệp. Mở web là dùng ngay, không cần đăng ký, đăng nhập hay máy chủ. Dữ liệu tự lưu trong trình duyệt trên thiết bị này.
+Ứng dụng GPA giúp theo dõi điểm học phần, GPA và mục tiêu tốt nghiệp. Không cần đăng ký, đăng nhập hay cài đặt. Trang Tổng quan hướng dẫn bắt đầu; thêm tên môn và tín chỉ trước, điểm có thể nhập sau. Dữ liệu tự lưu trong trình duyệt trên thiết bị này.
 
 ## Bắt đầu
 
-Mở `index.html` bằng trình duyệt hoặc chạy máy chủ tĩnh trong thư mục dự án (ví dụ `python -m http.server 8000`) rồi vào `http://localhost:8000`. Ứng dụng dùng JavaScript modules nên nên dùng máy chủ tĩnh thay vì mở `file://`.
+Mở trang GitHub Pages hoặc chạy máy chủ tĩnh trong thư mục dự án (ví dụ `python -m http.server 8000`) rồi vào `http://localhost:8000`. Khi mở ứng dụng, chọn **Thêm môn học**, nhập tên và tín chỉ rồi lưu. GPA sẽ hiện khi bạn nhập điểm. Ứng dụng dùng JavaScript modules nên không mở bằng `file://`.
 
 ## Tài liệu dự án
 
@@ -15,7 +15,7 @@ Mở `index.html` bằng trình duyệt hoặc chạy máy chủ tĩnh trong th�
 
 ## Tính năng
 
-- Quản lý môn học theo học kỳ, tín chỉ, điểm chữ và điểm hệ 4; hỗ trợ loại môn khỏi GPA.
+- Quản lý môn học theo học kỳ, tín chỉ, điểm chữ và điểm hệ 4; tìm kiếm và lọc môn; hỗ trợ loại môn khỏi GPA.
 - Tính GPA tích lũy, GPA theo kỳ, tín chỉ đã đăng ký và đã đạt.
 - Tính điểm học phần từ điểm thành phần và trọng số.
 - Ước lượng GPA mục tiêu tốt nghiệp và mô phỏng kết quả cho các môn còn lại.
@@ -36,4 +36,4 @@ Không có bước build hay dependency bên thứ ba. Triển khai miễn phí 
 
 ## Phát triển và phát hành
 
-Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v0.9.0`.
+Yêu cầu Node.js 18+ để chạy kiểm thử. Xem [hướng dẫn phát hành](docs/04-RELEASE.md) để bật GitHub Pages và ghi nhận phiên bản bằng tag. Phiên bản mới nhất: `v1.0.0`.

@@ -37,6 +37,7 @@
 - **NFR-05 (Do tin cay & Toan ven du lieu):** Validate du lieu nhap va file backup; du lieu loi khong duoc ghi de du lieu hien tai; ket qua GPA nhat quan giua cac man hinh.
 - **NFR-06 (Kha nang bao tri & Mo rong):** Tach biet UI, logic tinh GPA, luu tru va cau hinh thang diem/quy che; de them quy che truong moi; co huong dan cai dat/chay/trien khai va quy uoc Git.
 - **NFR-07 (Tuong thich & Kha nang su dung):** Chay on dinh tren cac trinh duyet pho bien, thao tac ro rang, thong bao loi de hieu.
+- **NFR-08 (Learnability):** Người dùng mới phải nhận biết được bước đầu tiên, hiểu được dữ liệu nào bắt buộc và tùy chọn, và nhận được phản hồi dễ hiểu khi thao tác sai.
 
 ## 6. Business Rules (BR-01 den BR-08)
 - **BR-01:** Moi truong co the su dung thang diem va quy tac quy doi rieng.
